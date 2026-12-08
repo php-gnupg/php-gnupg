@@ -105,20 +105,29 @@ class gnupgt {
         if (!is_dir($homeDir)) {
             return;
         }
-        $dir = opendir($homeDir);
-        while ($filename = readdir($dir)) {
-            if (!is_dir("$homeDir/$filename")) {
-                unlink("$homeDir/$filename");
-            }
-        }
-        $privKeyDir = self::get_priv_key_dir($homeDir);
-        if (is_dir($privKeyDir)) {
-            foreach (glob($privKeyDir . '/*') as $key) {
-                unlink($key);
-            }
-            rmdir($privKeyDir);
-        }
+        self::delete_dir_content($homeDir);
         rmdir($homeDir);
+    }
+
+    /**
+     * Delete all files and directories in the supplied directory.
+     *
+     * @param string $dir
+     */
+    static private function delete_dir_content($dir)
+    {
+        foreach (scandir($dir) as $filename) {
+            if ($filename === '.' || $filename === '..') {
+                continue;
+            }
+            $path = "$dir/$filename";
+            if (is_dir($path) && !is_link($path)) {
+                self::delete_dir_content($path);
+                rmdir($path);
+            } else {
+                unlink($path);
+            }
+        }
     }
 
     /**
