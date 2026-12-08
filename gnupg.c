@@ -600,6 +600,14 @@ PHP_MINIT_FUNCTION(gnupg)
 #if GPGME_VERSION_NUMBER >= 0x010700  /* GPGME >= 1.7.0 */
 	PHP_GNUPG_SET_CLASS_CONST("PK_EDDSA",           GPGME_PK_EDDSA);
 #endif /* gpgme >= 1.7.0 */
+#if GPGME_VERSION_NUMBER >= 0x011801  /* GPGME >= 1.24.1 */
+	PHP_GNUPG_SET_CLASS_CONST("PK_KYBER",           GPGME_PK_KYBER);
+#endif /* gpgme >= 1.24.1 */
+#if GPGME_VERSION_NUMBER >= 0x020300  /* GPGME >= 2.3.0 */
+	PHP_GNUPG_SET_CLASS_CONST("PK_DLTHM",           GPGME_PK_DLTHM);
+	PHP_GNUPG_SET_CLASS_CONST("PK_MLKEM",           GPGME_PK_MLKEM);
+	PHP_GNUPG_SET_CLASS_CONST("PK_MLDSA",           GPGME_PK_MLDSA);
+#endif /* gpgme >= 2.3.0 */
 
 	PHP_GNUPG_REG_CONST("GNUPG_SIG_MODE_NORMAL",    GPGME_SIG_MODE_NORMAL);
 	PHP_GNUPG_REG_CONST("GNUPG_SIG_MODE_DETACH",    GPGME_SIG_MODE_DETACH);
@@ -640,6 +648,14 @@ PHP_MINIT_FUNCTION(gnupg)
 #if GPGME_VERSION_NUMBER >= 0x010700  /* GPGME >= 1.7.0 */
 	PHP_GNUPG_REG_CONST("GNUPG_PK_EDDSA",           GPGME_PK_EDDSA);
 #endif /* gpgme >= 1.7.0 */
+#if GPGME_VERSION_NUMBER >= 0x011801  /* GPGME >= 1.24.1 */
+	PHP_GNUPG_REG_CONST("GNUPG_PK_KYBER",           GPGME_PK_KYBER);
+#endif /* gpgme >= 1.24.1 */
+#if GPGME_VERSION_NUMBER >= 0x020300  /* GPGME >= 2.3.0 */
+	PHP_GNUPG_REG_CONST("GNUPG_PK_DLTHM",           GPGME_PK_DLTHM);
+	PHP_GNUPG_REG_CONST("GNUPG_PK_MLKEM",           GPGME_PK_MLKEM);
+	PHP_GNUPG_REG_CONST("GNUPG_PK_MLDSA",           GPGME_PK_MLDSA);
+#endif /* gpgme >= 2.3.0 */
 
 	/* init gpgme subsystems and set the returned version to the constant */
 	strncpy(php_gpgme_version, gpgme_check_version(NULL), PHP_GNUPG_VERSION_BUF_SIZE);
