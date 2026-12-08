@@ -318,6 +318,8 @@ class gnupgt {
         // TODO: The is_de_vs seems to differ between gpg2 (true) and gpg1 (false) - differenatiate the test
         //self::check_array_from_version('1.9.0', true, $ret, 0, 'subkeys', 0, 'is_de_vs');
         self::check_array(GNUPG_PK_RSA, $ret, 0, 'subkeys', 0, 'pubkey_algo');
+        self::check_array('RSA', $ret, 0, 'subkeys', 0, 'pubkey_algo_name');
+        self::check_array('rsa2048', $ret, 0, 'subkeys', 0, 'pubkey_algo_string');
         self::check_array(2048, $ret, 0, 'subkeys', 0, 'length');
         self::check_array_from_version('1.7.0', false, $ret, 0, 'subkeys', 0, 'is_cardkey');
         // subkey 2
@@ -337,6 +339,8 @@ class gnupgt {
         // TODO: The is_de_vs seems to differ between gpg2 (true) and gpg1 (false) - differenatiate the test
         // self::check_array_from_version('1.9.0', true, $ret, 0, 'subkeys', 1, 'is_de_vs');
         self::check_array(GNUPG_PK_RSA, $ret, 0, 'subkeys', 1, 'pubkey_algo');
+        self::check_array('RSA', $ret, 0, 'subkeys', 1, 'pubkey_algo_name');
+        self::check_array('rsa2048', $ret, 0, 'subkeys', 1, 'pubkey_algo_string');
         self::check_array(2048, $ret, 0, 'subkeys', 1, 'length');
         self::check_array_from_version('1.7.0', false, $ret, 0, 'subkeys', 1, 'is_cardkey');
     }

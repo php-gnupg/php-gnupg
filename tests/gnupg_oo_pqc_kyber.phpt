@@ -29,6 +29,9 @@ var_dump(gnupg::PK_KYBER === GNUPG_PK_KYBER);
 var_dump($kyber_subkeys[0]["can_encrypt"]);
 var_dump($kyber_subkeys[0]["can_sign"]);
 var_dump(strpos($kyber_subkeys[0]["curve"], "ky") === 0);
+var_dump($kyber_subkeys[0]["pubkey_algo_name"]);
+var_dump($kyber_subkeys[0]["pubkey_algo_string"]);
+var_dump($keys[0]["subkeys"][0]["pubkey_algo_string"]);
 
 $key_fingerprint = $keys[0]["subkeys"][0]["fingerprint"];
 $gpg->addencryptkey($key_fingerprint);
@@ -48,6 +51,9 @@ bool(true)
 bool(true)
 bool(false)
 bool(true)
+string(5) "KYBER"
+string(11) "ky768_bp256"
+string(15) "brainpoolP384r1"
 bool(true)
 string(7) "foo bar"
 --CLEAN--

@@ -7,6 +7,7 @@ List of all features for the release
 - Removed compatibility with PHP 7.1 and older.
 - Removed compatibility with gpgme 1.9 and older.
 - Added PIE support
+- Added `pubkey_algo_name` and `pubkey_algo_string` fields to subkeys in `gnupg_keyinfo` result
 - Added options parameter to `gnupg_keylistiterator` constructor to set `home_dir` and `file_name`
 - Added parameter and return types for all functions and methods using stubs
 - Added `PK_KYBER`, `PK_DLTHM`, `PK_MLKEM` and `PK_MLDSA` constants for post-quantum algorithms

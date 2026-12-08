@@ -760,6 +760,8 @@ PHP_FUNCTION(gnupg_keyinfo)
 	gpgme_key_t gpgme_key;
 	gpgme_subkey_t gpgme_subkey;
 	gpgme_user_id_t gpgme_userid;
+	const char *algo_name;
+	char *algo_string;
 	zend_bool secret_only = 0;
 
 	GNUPG_GETOBJ();
@@ -838,6 +840,15 @@ PHP_FUNCTION(gnupg_keyinfo)
 			add_assoc_bool(&subkey, "is_qualified", gpgme_subkey->is_qualified);
 			add_assoc_bool(&subkey, "is_de_vs", gpgme_subkey->is_de_vs);
 			add_assoc_long(&subkey, "pubkey_algo", gpgme_subkey->pubkey_algo);
+			algo_name = gpgme_pubkey_algo_name(gpgme_subkey->pubkey_algo);
+			if (algo_name) {
+				add_assoc_string(&subkey, "pubkey_algo_name", (char *) algo_name);
+			}
+			algo_string = gpgme_pubkey_algo_string(gpgme_subkey);
+			if (algo_string) {
+				add_assoc_string(&subkey, "pubkey_algo_string", algo_string);
+				gpgme_free(algo_string);
+			}
 			add_assoc_long(&subkey, "length", gpgme_subkey->length);
 			if (gpgme_subkey->keygrip) {
 				add_assoc_string(&subkey, "keygrip", gpgme_subkey->keygrip);
