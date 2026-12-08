@@ -11,7 +11,7 @@
  */
 final class gnupg_keylistiterator implements Iterator
 {
-    public function __construct(?string $pattern = null) {}
+    public function __construct(?string $pattern = null, array $options = []) {}
 
     public function current(): mixed {}
 

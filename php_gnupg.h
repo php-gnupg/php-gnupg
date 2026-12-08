@@ -47,6 +47,9 @@ typedef struct _gnupg_object {
 	zend_object std;
 } gnupg_object;
 
+/* Set engine info from the options array (file_name and home_dir) */
+int php_gnupg_set_engine_info(gpgme_ctx_t ctx, zval *options);
+
 PHP_MINIT_FUNCTION(gnupg);
 PHP_MSHUTDOWN_FUNCTION(gnupg);
 PHP_MINFO_FUNCTION(gnupg);

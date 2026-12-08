@@ -31,7 +31,7 @@ var_dump($it->valid());
 var_dump($it->current());
 
 $rc = new ReflectionMethod("gnupg_keylistiterator", "__construct");
-var_dump($rc->getNumberOfParameters());
+var_dump($rc->getNumberOfRequiredParameters());
 ?>
 --EXPECT--
 bool(false)
@@ -44,7 +44,7 @@ bool(true)
 NULL
 bool(false)
 NULL
-int(1)
+int(0)
 --CLEAN--
 <?php
 require_once "gnupgt.inc";

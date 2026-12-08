@@ -1,8 +1,9 @@
 /* This is a generated file, edit gnupg_keylistiterator.stub.php instead.
- * Stub hash: f8cef63a1a3aa7e51458e0a116f18e9a6b1db87c */
+ * Stub hash: 908f8dfa058f5f7acf7496eefbc471231166f422 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_gnupg_keylistiterator___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, pattern, IS_STRING, 1, "null")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_ARRAY, 0, "[]")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_gnupg_keylistiterator_current, 0, 0, IS_MIXED, 0)

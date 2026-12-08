@@ -149,27 +149,56 @@ static void php_gnupg_init(gnupg_object *intern)
 #define GNUPG_PATH NULL
 #endif
 
+/* {{{ php_gnupg_get_string_option */
+static int php_gnupg_get_string_option(zval *options, const char *name, size_t name_len, char **value)
+{
+	zval *pv;
+
+	if (!options || (pv = zend_hash_str_find(Z_ARRVAL_P(options), name, name_len)) == NULL) {
+		return 1;
+	}
+	ZVAL_DEREF(pv);
+	if (Z_TYPE_P(pv) != IS_STRING) {
+		zend_throw_exception_ex(zend_ce_exception, 0, "Option %s must be a string", name);
+		return 0;
+	}
+	*value = Z_STRVAL_P(pv);
+
+	return 1;
+}
+/* }}} */
+
+/* {{{ php_gnupg_set_engine_info
+ * sets engine info from the file_name and home_dir options, returns 0 and throws exception on failure
+ */
+int php_gnupg_set_engine_info(gpgme_ctx_t ctx, zval *options)
+{
+	char *file_name = GNUPG_PATH;
+	char *home_dir = NULL;
+
+	if (!php_gnupg_get_string_option(options, "file_name", sizeof("file_name") - 1, &file_name)
+			|| !php_gnupg_get_string_option(options, "home_dir", sizeof("home_dir") - 1, &home_dir)) {
+		return 0;
+	}
+
+	if (file_name != NULL || home_dir != NULL) {
+		if (gpgme_ctx_set_engine_info(ctx, GPGME_PROTOCOL_OpenPGP, file_name, home_dir) != GPG_ERR_NO_ERROR) {
+			zend_throw_exception(zend_ce_exception, (char*) "Setting engine info failed", 0);
+			return 0;
+		}
+	}
+
+	return 1;
+}
+/* }}} */
+
 /* {{{ php_gnupg_make */
 static void php_gnupg_make(gnupg_object *intern, zval *options)
 {
 	if (intern->err == GPG_ERR_NO_ERROR) {
-		char *file_name = GNUPG_PATH;
-		char *home_dir = NULL;
-		zval *pv_file_name, *pv_home_dir;
 		gpgme_ctx_t	ctx = intern->ctx;
 
-		if (options && (pv_file_name = zend_hash_str_find(Z_ARRVAL_P(options), "file_name", sizeof("file_name")-1)) != NULL) {
-			file_name = Z_STRVAL_P(pv_file_name);
-		}
-		if (options && (pv_home_dir = zend_hash_str_find(Z_ARRVAL_P(options), "home_dir", sizeof("home_dir")-1)) != NULL) {
-			home_dir = Z_STRVAL_P(pv_home_dir);
-		}
-
-		if (file_name != NULL || home_dir != NULL) {
-			if (gpgme_ctx_set_engine_info(ctx, GPGME_PROTOCOL_OpenPGP, file_name, home_dir) != GPG_ERR_NO_ERROR) {
-				zend_throw_exception(zend_ce_exception, (char*) "Setting engine info failed", 0);
-			}
-		}
+		php_gnupg_set_engine_info(ctx, options);
 		gpgme_set_armor(ctx, 1);
 #if GPGME_VERSION_NUMBER >= 0x010400  /* GPGME >= 1.4.0 */
 		gpgme_set_pinentry_mode(ctx, GPGME_PINENTRY_MODE_LOOPBACK);

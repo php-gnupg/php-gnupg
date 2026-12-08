@@ -121,30 +121,30 @@ int gnupg_keylistiterator_init(INIT_FUNC_ARGS)
 }
 /* }}} */
 
-/* {{{ proto __contruct(string $pattern)
- * constructs keylistiterator with supplied pattern
+/* {{{ proto __contruct(string $pattern = NULL, array $options = [])
+ * constructs keylistiterator with supplied pattern and options
  */
 PHP_METHOD(gnupg_keylistiterator, __construct)
 {
 	char *pattern = NULL;
 	size_t pattern_len;
-
-	int args = ZEND_NUM_ARGS();
+	zval *options = NULL;
 
 	GNUPG_GET_ITERATOR();
 
-	if (args > 0) {
-		if (zend_parse_parameters(args, "|s!", &pattern, &pattern_len) == FAILURE) {
-			return;
-		}
-		if (intern->pattern) {
-			efree(intern->pattern);
-			intern->pattern = NULL;
-		}
-		if (pattern) {
-			intern->pattern = estrdup(pattern);
-		}
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "|s!a", &pattern, &pattern_len, &options) == FAILURE) {
+		return;
 	}
+
+	if (intern->pattern) {
+		efree(intern->pattern);
+		intern->pattern = NULL;
+	}
+	if (pattern) {
+		intern->pattern = estrdup(pattern);
+	}
+
+	php_gnupg_set_engine_info(intern->ctx, options);
 }
 /* }}} */
 
