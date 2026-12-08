@@ -85,7 +85,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y gpg gpgsm libgpg-error-dev libassuan-dev
+          sudo apt-get install -y gpg gpgsm libgpg-error-dev libassuan-dev pkg-config
 
       - name: Cache gpgme
         id: cache-gpgme
@@ -97,6 +97,9 @@ jobs:
       - name: Build gpgme
         if: steps.cache-gpgme.outputs.cache-hit != 'true'
         run: |
+          # old gpgme versions need config scripts that are no longer shipped
+          .github/scripts/install-config-shims.sh "$RUNNER_TEMP/config-shims"
+          export PATH="$RUNNER_TEMP/config-shims:$PATH"
           curl -fsSL -o gpgme.tar.bz2 "https://gnupg.org/ftp/gcrypt/gpgme/gpgme-${{ matrix.gpgme }}.tar.bz2"
           mkdir gpgme-src
           tar -xjf gpgme.tar.bz2 -C gpgme-src --strip-components=1
