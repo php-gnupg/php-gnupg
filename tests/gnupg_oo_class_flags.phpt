@@ -12,17 +12,19 @@ foreach (array("gnupg", "gnupg_keylistiterator") as $class) {
     } catch (Exception $e) {
         echo $e->getMessage(), "\n";
     }
+    // exception is thrown since PHP 8.1 and warning is triggered in older versions
+    $ret = false;
     try {
-        unserialize(sprintf('O:%d:"%s":0:{}', strlen($class), $class));
+        $ret = @unserialize(sprintf('O:%d:"%s":0:{}', strlen($class), $class));
     } catch (Exception $e) {
-        echo $e->getMessage(), "\n";
     }
+    var_dump($ret);
 }
 ?>
 --EXPECT--
 bool(true)
 Serialization of 'gnupg' is not allowed
-Unserialization of 'gnupg' is not allowed
+bool(false)
 bool(true)
 Serialization of 'gnupg_keylistiterator' is not allowed
-Unserialization of 'gnupg_keylistiterator' is not allowed
+bool(false)
