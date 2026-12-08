@@ -71,6 +71,7 @@
     <file name="gnupg_oo_keyinfo_errorinfo.phpt" role="test" />
     <file name="gnupg_oo_listsignatures_keylist_mode.phpt" role="test" />
     <file name="gnupg_oo_passphrase_temporary.phpt" role="test" />
+    <file name="gnupg_oo_pqc_kyber.phpt" role="test" />
     <file name="gnupg_oo_verify_invalid.phpt" role="test" />
     <file name="gnupg_oo_deletekey.phpt" role="test" />
     <file name="gnupg_oo_decrypt_no_uid_hint.phpt" role="test" />

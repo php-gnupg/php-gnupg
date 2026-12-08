@@ -79,6 +79,51 @@ class gnupgt {
     }
 
     /**
+     * Check whether the GnuPG binary supports Kyber (post-quantum encryption).
+     *
+     * @return bool
+     */
+    static public function gpg_supports_kyber()
+    {
+        $gpgBinary = escapeshellcmd(self::get_gpg_binary());
+        exec("$gpgBinary --version 2>&1", $output, $return_var);
+        if ($return_var !== 0) {
+            return false;
+        }
+        foreach ($output as $line) {
+            if (strpos($line, 'Pubkey:') === 0) {
+                return stripos($line, 'Kyber') !== false;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Generate a new key with post-quantum encryption subkey.
+     *
+     * @param string $uid
+     * @param string $passphrase
+     * @return bool
+     */
+    static public function generate_pqc_key($uid, $passphrase)
+    {
+        self::reset_key();
+
+        $cmd = sprintf(
+            '%s --batch --quiet --pinentry-mode loopback --passphrase %s --quick-gen-key %s pqc default never 2>&1',
+            escapeshellcmd(self::get_gpg_binary()),
+            escapeshellarg($passphrase),
+            escapeshellarg($uid)
+        );
+        exec($cmd, $output, $return_var);
+        if ($return_var !== 0) {
+            echo implode("\n", $output), "\n";
+            return false;
+        }
+        return true;
+    }
+
+    /**
      * Import all keys
      */
     static public function import_keys()
