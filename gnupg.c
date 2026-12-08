@@ -200,9 +200,7 @@ static void php_gnupg_make(gnupg_object *intern, zval *options)
 
 		php_gnupg_set_engine_info(ctx, options);
 		gpgme_set_armor(ctx, 1);
-#if GPGME_VERSION_NUMBER >= 0x010400  /* GPGME >= 1.4.0 */
 		gpgme_set_pinentry_mode(ctx, GPGME_PINENTRY_MODE_LOOPBACK);
-#endif
 	}
 }
 /* }}} */
@@ -340,14 +338,10 @@ PHP_MINIT_FUNCTION(gnupg)
 	PHP_GNUPG_SET_CLASS_CONST("PK_DSA",             GPGME_PK_DSA);
 	PHP_GNUPG_SET_CLASS_CONST("PK_ELG",             GPGME_PK_ELG);
 	PHP_GNUPG_SET_CLASS_CONST("PK_ELG_E",           GPGME_PK_ELG_E);
-#if GPGME_VERSION_NUMBER >= 0x010500  /* GPGME >= 1.5.0 */
 	PHP_GNUPG_SET_CLASS_CONST("PK_ECC",             GPGME_PK_ECC);
-#endif /* gpgme >= 1.5.0 */
 	PHP_GNUPG_SET_CLASS_CONST("PK_ECDSA",           GPGME_PK_ECDSA);
 	PHP_GNUPG_SET_CLASS_CONST("PK_ECDH",            GPGME_PK_ECDH);
-#if GPGME_VERSION_NUMBER >= 0x010700  /* GPGME >= 1.7.0 */
 	PHP_GNUPG_SET_CLASS_CONST("PK_EDDSA",           GPGME_PK_EDDSA);
-#endif /* gpgme >= 1.7.0 */
 #if GPGME_VERSION_NUMBER >= 0x011801  /* GPGME >= 1.24.1 */
 	PHP_GNUPG_SET_CLASS_CONST("PK_KYBER",           GPGME_PK_KYBER);
 #endif /* gpgme >= 1.24.1 */
@@ -388,14 +382,10 @@ PHP_MINIT_FUNCTION(gnupg)
 	PHP_GNUPG_REG_CONST("GNUPG_PK_DSA",             GPGME_PK_DSA);
 	PHP_GNUPG_REG_CONST("GNUPG_PK_ELG",             GPGME_PK_ELG);
 	PHP_GNUPG_REG_CONST("GNUPG_PK_ELG_E",           GPGME_PK_ELG_E);
-#if GPGME_VERSION_NUMBER >= 0x010500  /* GPGME >= 1.5.0 */
 	PHP_GNUPG_REG_CONST("GNUPG_PK_ECC",             GPGME_PK_ECC);
-#endif /* gpgme >= 1.5.0 */
 	PHP_GNUPG_REG_CONST("GNUPG_PK_ECDSA",           GPGME_PK_ECDSA);
 	PHP_GNUPG_REG_CONST("GNUPG_PK_ECDH",            GPGME_PK_ECDH);
-#if GPGME_VERSION_NUMBER >= 0x010700  /* GPGME >= 1.7.0 */
 	PHP_GNUPG_REG_CONST("GNUPG_PK_EDDSA",           GPGME_PK_EDDSA);
-#endif /* gpgme >= 1.7.0 */
 #if GPGME_VERSION_NUMBER >= 0x011801  /* GPGME >= 1.24.1 */
 	PHP_GNUPG_REG_CONST("GNUPG_PK_KYBER",           GPGME_PK_KYBER);
 #endif /* gpgme >= 1.24.1 */
@@ -846,25 +836,19 @@ PHP_FUNCTION(gnupg_keyinfo)
 			add_assoc_bool(&subkey, "can_certify", gpgme_subkey->can_certify);
 			add_assoc_bool(&subkey, "can_authenticate", gpgme_subkey->can_authenticate);
 			add_assoc_bool(&subkey, "is_qualified", gpgme_subkey->is_qualified);
-#if GPGME_VERSION_NUMBER >= 0x010900  /* GPGME >= 1.9.0 */
 			add_assoc_bool(&subkey, "is_de_vs", gpgme_subkey->is_de_vs);
-#endif /* gpgme >= 1.9.0 */
 			add_assoc_long(&subkey, "pubkey_algo", gpgme_subkey->pubkey_algo);
 			add_assoc_long(&subkey, "length", gpgme_subkey->length);
-#if GPGME_VERSION_NUMBER >= 0x010700  /* GPGME >= 1.7.0 */
 			if (gpgme_subkey->keygrip) {
 				add_assoc_string(&subkey, "keygrip", gpgme_subkey->keygrip);
 			}
-#endif /* gpgme >= 1.7.0 */
 			add_assoc_bool(&subkey, "is_cardkey", gpgme_subkey->is_cardkey);
 			if (gpgme_subkey->card_number) {
 				add_assoc_string(&subkey, "card_number", gpgme_subkey->card_number);
 			}
-#if GPGME_VERSION_NUMBER >= 0x010500  /* GPGME >= 1.5.0 */
 			if (gpgme_subkey->curve) {
 				add_assoc_string(&subkey, "curve", gpgme_subkey->curve);
 			}
-#endif
 
 			add_next_index_zval(&subkeys, &subkey);
 			gpgme_subkey = gpgme_subkey->next;
@@ -1638,10 +1622,6 @@ PHP_FUNCTION(gnupg_import)
 	}
 }
 /* }}} */
-
-#ifndef GPGME_DELETE_ALLOW_SECRET
-#define GPGME_DELETE_ALLOW_SECRET 1
-#endif
 
 /* {{{ proto book gnupg_deletekey(string key)
  *	deletes a key from the keyring

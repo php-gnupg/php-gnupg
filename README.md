@@ -9,9 +9,9 @@ The php-gnupg is a wrapper for GpgME library that provides access to GnuPG.
 
 Before starting with installation of this extensions, the `GpgME` library has to be installed. It
 has got installation packages on the most Linux distributions. The minimal version of GpgME that
-is supported is 1.3.0. The extension supports GnuPG version 1 and 2.
+is supported is 1.10.0. The extension supports GnuPG version 1 and 2.
 
-Of course PHP has to be installed too. The minimal version that is supported is 5.3.2.
+Of course PHP has to be installed too. The minimal version that is supported is 7.2.
 
 #### PIE
 

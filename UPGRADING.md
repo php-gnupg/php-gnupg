@@ -4,6 +4,7 @@ This document lists backward incompatible change in the extension
 
 ## 2.0.0
 - minimal PHP version bumped to 7.2
+- minimal gpgme version bumped to 1.10.0
 - gnupg resource has been removed and the object is used instead in all functions
 - gnupg and gnupg_keylistiterator objects can no longer be cloned
 - gnupg and gnupg_keylistiterator classes are final, cannot be serialized and do not allow dynamic

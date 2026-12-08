@@ -5,6 +5,7 @@ List of all features for the release
 ## 2.0.0
 - Convert all functions to use objects and drop resource
 - Removed compatibility with PHP 7.1 and older.
+- Removed compatibility with gpgme 1.9 and older.
 - Added PIE support
 - Added options parameter to `gnupg_keylistiterator` constructor to set `home_dir` and `file_name`
 - Added parameter and return types for all functions and methods using stubs

@@ -44,16 +44,16 @@ if test "$PHP_GNUPG" != "no"; then
   AC_SYS_LARGEFILE
   AC_TYPE_OFF_T
   
-  dnl gpgme_op_passwd is not used but was added in 1.3.0
+  dnl gpgme_op_delete_ext was added in 1.10.0
   LIBNAME=gpgme
-  LIBSYMBOL=gpgme_op_passwd
+  LIBSYMBOL=gpgme_op_delete_ext
 
   PHP_CHECK_LIBRARY($LIBNAME,$LIBSYMBOL,
   [
     PHP_ADD_LIBRARY_WITH_PATH($LIBNAME, $GNUPG_DIR/$PHP_LIBDIR, GNUPG_SHARED_LIBADD)
     AC_DEFINE(HAVE_GNUPGLIB,1,[ ])
   ],[
-    AC_MSG_ERROR([wrong gpgme lib version or lib not found (version >= 1.3 required)])
+    AC_MSG_ERROR([wrong gpgme lib version or lib not found (version >= 1.10 required)])
   ],[
     -L$GNUPG_DIR/$PHP_LIBDIR -lm $GNUPG_DL
   ])
