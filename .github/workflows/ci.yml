@@ -15,7 +15,7 @@ env:
 
 jobs:
   # All supported PHP versions with gpgme provided by the distribution
-  # (ubuntu-22.04 has gpgme 1.16, ubuntu-24.04 has gpgme 1.18).
+  # (ubuntu-24.04 has gpgme 1.18).
   distro-gpgme:
     name: PHP ${{ matrix.php }} / distro gpgme / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
@@ -26,10 +26,10 @@ jobs:
         os: [ubuntu-24.04]
         php: ['7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', 'nightly']
         include:
-          - os: ubuntu-22.04
-            php: '7.4'
-          - os: ubuntu-22.04
-            php: '8.4'
+          - os: ubuntu-26.04
+            php: '8.3'
+          - os: ubuntu-26.04
+            php: '8.5'
 
     steps:
       - name: Checkout php-gnupg
@@ -52,6 +52,43 @@ jobs:
           php -v
           gpg --version | head -n 2
           dpkg -s libgpgme-dev | grep Version
+
+      - name: Build php-gnupg
+        run: |
+          phpize
+          ./configure
+          make -j"$(nproc)"
+
+      - name: Run tests
+        run: make test
+
+  # Rocky Linux 8 as the oldest supported distribution (gpgme 1.13 and GnuPG 2.2)
+  # with PHP provided by the distribution.
+  rocky-8:
+    name: PHP ${{ matrix.php }} / Rocky Linux 8
+    runs-on: ubuntu-24.04
+    container: rockylinux:8
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.2']
+
+    steps:
+      - name: Install dependencies
+        run: |
+          dnf -y install dnf-plugins-core
+          dnf config-manager --set-enabled powertools
+          dnf -y module enable php:${{ matrix.php }}
+          dnf -y install php-cli php-devel gpgme-devel gnupg2 make gcc autoconf libtool diffutils file git tar
+
+      - name: Checkout php-gnupg
+        uses: actions/checkout@v4
+
+      - name: Show versions
+        run: |
+          php -v
+          gpg --version | head -n 2
+          rpm -q gpgme
 
       - name: Build php-gnupg
         run: |
