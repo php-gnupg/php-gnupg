@@ -62,23 +62,51 @@ jobs:
       - name: Run tests
         run: make test
 
-  # Rocky Linux 8 as the oldest supported distribution (gpgme 1.13 and GnuPG 2.2)
-  # with PHP provided by the distribution.
-  rocky-8:
-    name: PHP ${{ matrix.php }} / Rocky Linux 8
+  # Rocky Linux with gpgme, GnuPG and PHP provided by the distribution
+  # (8 has gpgme 1.13 and GnuPG 2.2, 9 has gpgme 1.15 and GnuPG 2.3,
+  # 10 has gpgme 1.23 and GnuPG 2.4).
+  rocky:
+    name: PHP ${{ matrix.php }} / Rocky Linux ${{ matrix.rocky }}
     runs-on: ubuntu-24.04
-    container: rockylinux:8
+    container: ${{ matrix.image }}
     strategy:
       fail-fast: false
       matrix:
-        php: ['7.4', '8.2']
+        include:
+          - rocky: '8'
+            image: rockylinux:8
+            repo: powertools
+            php: '7.4'
+            php_stream: '7.4'
+          - rocky: '8'
+            image: rockylinux:8
+            repo: powertools
+            php: '8.2'
+            php_stream: '8.2'
+          # default PHP version without module stream
+          - rocky: '9'
+            image: rockylinux:9
+            repo: crb
+            php: '8.0'
+          - rocky: '9'
+            image: rockylinux:9
+            repo: crb
+            php: '8.3'
+            php_stream: '8.3'
+          # default PHP version without module stream
+          - rocky: '10'
+            image: rockylinux/rockylinux:10
+            repo: crb
+            php: '8.3'
 
     steps:
       - name: Install dependencies
         run: |
           dnf -y install dnf-plugins-core
-          dnf config-manager --set-enabled powertools
-          dnf -y module enable php:${{ matrix.php }}
+          dnf config-manager --set-enabled ${{ matrix.repo }}
+          if [ -n "${{ matrix.php_stream }}" ]; then
+            dnf -y module enable php:${{ matrix.php_stream }}
+          fi
           dnf -y install php-cli php-devel gpgme-devel gnupg2 make gcc autoconf libtool diffutils file git tar
 
       - name: Checkout php-gnupg
