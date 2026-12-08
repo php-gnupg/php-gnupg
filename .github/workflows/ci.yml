@@ -69,8 +69,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gpgme: ['1.24.3', '2.0.1', '2.3.1']
+        gpgme: ['1.10.0', '1.24.3', '2.0.1', '2.3.1']
         php: ['7.2', '8.5']
+        include:
+          # gpgme 1.10 does not build with closefrom from glibc 2.34+
+          - gpgme: '1.10.0'
+            gpgme_configure_args: ac_cv_func_closefrom=no
     env:
       GPGME_PREFIX: /opt/gpgme-${{ matrix.gpgme }}
 
@@ -97,7 +101,7 @@ jobs:
           mkdir gpgme-src
           tar -xjf gpgme.tar.bz2 -C gpgme-src --strip-components=1
           cd gpgme-src
-          ./configure --prefix="$GPGME_PREFIX" --enable-languages= --disable-gpg-test --disable-gpgsm-test --disable-gpgconf-test --disable-g13-test
+          ./configure --prefix="$GPGME_PREFIX" --enable-languages= --disable-gpg-test --disable-gpgsm-test --disable-gpgconf-test --disable-g13-test ${{ matrix.gpgme_configure_args }}
           make -j"$(nproc)"
           sudo make install
 
