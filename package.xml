@@ -59,6 +59,19 @@
    </dir>
    <dir name="tests">
     <file name="CONFLICTS" role="test" />
+    <file name="gnupg_keylistiterator.phpt" role="test" />
+    <file name="gnupg_oo_addsignkey_reflection.phpt" role="test" />
+    <file name="gnupg_oo_cleardecryptkeys.phpt" role="test" />
+    <file name="gnupg_oo_clearencryptkeys.phpt" role="test" />
+    <file name="gnupg_oo_clearsignkeys.phpt" role="test" />
+    <file name="gnupg_oo_clone.phpt" role="test" />
+    <file name="gnupg_oo_geterror_stale.phpt" role="test" />
+    <file name="gnupg_oo_getprotocol.phpt" role="test" />
+    <file name="gnupg_oo_invalid_modes.phpt" role="test" />
+    <file name="gnupg_oo_keyinfo_errorinfo.phpt" role="test" />
+    <file name="gnupg_oo_listsignatures_keylist_mode.phpt" role="test" />
+    <file name="gnupg_oo_passphrase_temporary.phpt" role="test" />
+    <file name="gnupg_oo_verify_invalid.phpt" role="test" />
     <file name="gnupg_oo_deletekey.phpt" role="test" />
     <file name="gnupg_oo_decrypt_no_uid_hint.phpt" role="test" />
     <file name="gnupg_oo_decrypt_multi_key.phpt" role="test" />
