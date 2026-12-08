@@ -123,6 +123,71 @@ jobs:
       - name: Run tests
         run: make test
 
+  # Latest GnuPG with its libraries and gpgme built from source.
+  source-gnupg:
+    name: PHP ${{ matrix.php }} / gnupg ${{ matrix.gnupg }} / gpgme ${{ matrix.gpgme }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        gnupg: ['2.5.24']
+        gpgme: ['2.3.1']
+        php: ['7.2', '8.5']
+    env:
+      GNUPG_PREFIX: /opt/gnupg-${{ matrix.gnupg }}
+      GNUPG_VERSION: ${{ matrix.gnupg }}
+      GPGME_VERSION: ${{ matrix.gpgme }}
+
+    steps:
+      - name: Checkout php-gnupg
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bzip2 libsqlite3-dev zlib1g-dev libbz2-dev libreadline-dev
+
+      - name: Cache GnuPG
+        id: cache-gnupg
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.GNUPG_PREFIX }}
+          key: gnupg-${{ matrix.gnupg }}-gpgme-${{ matrix.gpgme }}-ubuntu-24.04-${{ hashFiles('.github/scripts/build-gnupg.sh') }}
+
+      - name: Build GnuPG
+        if: steps.cache-gnupg.outputs.cache-hit != 'true'
+        run: |
+          sudo mkdir -p "$GNUPG_PREFIX"
+          sudo chown "$(id -u):$(id -g)" "$GNUPG_PREFIX"
+          .github/scripts/build-gnupg.sh "$GNUPG_PREFIX"
+
+      - name: Use built GnuPG
+        run: |
+          echo "$GNUPG_PREFIX/bin" >> "$GITHUB_PATH"
+          echo "GNUPGFILENAME=$GNUPG_PREFIX/bin/gpg" >> "$GITHUB_ENV"
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: none
+
+      - name: Build php-gnupg
+        run: |
+          phpize
+          ./configure --with-gnupg="$GNUPG_PREFIX"
+          make -j"$(nproc)"
+
+      - name: Show versions
+        run: |
+          php -v
+          gpg --version | head -n 2
+          php -d extension="$PWD/modules/gnupg.so" -r 'echo "gpgme ", GNUPG_GPGME_VERSION, "\n";'
+
+      - name: Run tests
+        run: make test
+
   pie-install:
     runs-on: ubuntu-24.04
     env:
