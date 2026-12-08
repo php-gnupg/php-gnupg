@@ -47,6 +47,12 @@
    <file name="config.m4" role="src" />
    <file name="EXPERIMENTAL" role="doc" />
    <file name="gnupg.c" role="src" />
+   <file name="gnupg.stub.php" role="src" />
+   <file name="gnupg_arginfo.h" role="src" />
+   <file name="gnupg_legacy_arginfo.h" role="src" />
+   <file name="gnupg_keylistiterator.stub.php" role="src" />
+   <file name="gnupg_keylistiterator_arginfo.h" role="src" />
+   <file name="gnupg_keylistiterator_legacy_arginfo.h" role="src" />
    <file name="gnupg_keylistiterator.c" role="src" />
    <file name="LICENSE" role="doc" />
    <file name="php_gnupg_keylistiterator.h" role="src" />

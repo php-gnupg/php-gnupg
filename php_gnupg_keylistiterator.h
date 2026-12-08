@@ -27,13 +27,6 @@ typedef struct _gnupg_keylistiterator_object {
 
 int gnupg_keylistiterator_init(INIT_FUNC_ARGS);
 
-PHP_METHOD(gnupg_keylistiterator, __construct);
-PHP_METHOD(gnupg_keylistiterator, current);
-PHP_METHOD(gnupg_keylistiterator, key);
-PHP_METHOD(gnupg_keylistiterator, next);
-PHP_METHOD(gnupg_keylistiterator, rewind);
-PHP_METHOD(gnupg_keylistiterator, valid);
-
 #endif /* PHP_GNUPG_KEYLISTITERATOR_H */
 
 /*

@@ -47,41 +47,9 @@ typedef struct _gnupg_object {
 	zend_object std;
 } gnupg_object;
 
-/* The actual structure is defined in gnupg.c to keep it encapsulated */
-
 PHP_MINIT_FUNCTION(gnupg);
 PHP_MSHUTDOWN_FUNCTION(gnupg);
 PHP_MINFO_FUNCTION(gnupg);
-
-PHP_METHOD(gnupg, __construct);
-PHP_FUNCTION(gnupg_keyinfo);
-PHP_FUNCTION(gnupg_verify);
-PHP_FUNCTION(gnupg_getengineinfo);
-PHP_FUNCTION(gnupg_geterror);
-PHP_FUNCTION(gnupg_geterrorinfo);
-PHP_FUNCTION(gnupg_setsignmode);
-PHP_FUNCTION(gnupg_setarmor);
-PHP_FUNCTION(gnupg_sign);
-PHP_FUNCTION(gnupg_clearsignkeys);
-PHP_FUNCTION(gnupg_clearencryptkeys);
-PHP_FUNCTION(gnupg_cleardecryptkeys);
-PHP_FUNCTION(gnupg_getprotocol);
-PHP_FUNCTION(gnupg_encrypt);
-PHP_FUNCTION(gnupg_encryptsign);
-PHP_FUNCTION(gnupg_decrypt);
-PHP_FUNCTION(gnupg_decryptverify);
-PHP_FUNCTION(gnupg_export);
-PHP_FUNCTION(gnupg_import);
-PHP_FUNCTION(gnupg_init);
-PHP_FUNCTION(gnupg_addsignkey);
-PHP_FUNCTION(gnupg_addencryptkey);
-PHP_FUNCTION(gnupg_adddecryptkey);
-PHP_FUNCTION(gnupg_deletekey);
-#if GPGME_VERSION_NUMBER < 0x020000  /* GPGME < 2.0.0 */
-PHP_FUNCTION(gnupg_gettrustlist);
-#endif
-PHP_FUNCTION(gnupg_listsignatures);
-PHP_FUNCTION(gnupg_seterrormode);
 
 #ifdef ZTS
 #define GNUPG_G(v) TSRMG(gnupg_globals_id, zend_gnupg_globals *, v)

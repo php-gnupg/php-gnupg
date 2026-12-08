@@ -25,7 +25,6 @@
 #include "zend_exceptions.h"
 #include "php_gnupg.h"
 #include "php_gnupg_keylistiterator.h"
-#include "php_gnupg_compat.h"
 
 static int le_gnupg_keylistiterator;
 
@@ -92,36 +91,11 @@ static zend_object *gnupg_keylistiterator_object_create(zend_class_entry *ce)
 }
 /* }}} */
 
-/* {{{ arginfo for gnupg iterator constructor */
-ZEND_BEGIN_ARG_INFO_EX(arginfo_gnupg_iterator_construct, 0, 0, 0)
-	ZEND_ARG_INFO(0, pattern)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-ZEND_BEGIN_ARG_WITH_TENTATIVE_RETURN_TYPE_INFO_EX(arginfo_gnupg_current, 0, 0, IS_MIXED, 0)
-ZEND_END_ARG_INFO()
-
-#define arginfo_gnupg_key arginfo_gnupg_current
-
-ZEND_BEGIN_ARG_WITH_TENTATIVE_RETURN_TYPE_INFO_EX(arginfo_gnupg_valid, 0, 0, _IS_BOOL, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_TENTATIVE_RETURN_TYPE_INFO_EX(arginfo_gnupg_next, 0, 0, IS_VOID, 0)
-ZEND_END_ARG_INFO()
-
-#define arginfo_gnupg_rewind  arginfo_gnupg_next
-
-/* {{{ method list gnupg_keylistiterator */
-static const zend_function_entry gnupg_keylistiterator_methods[] = {
-	PHP_ME(gnupg_keylistiterator, __construct, arginfo_gnupg_iterator_construct, ZEND_ACC_PUBLIC | ZEND_ACC_CTOR)
-	PHP_ME(gnupg_keylistiterator, current, arginfo_gnupg_current, ZEND_ACC_PUBLIC)
-	PHP_ME(gnupg_keylistiterator, key, arginfo_gnupg_key, ZEND_ACC_PUBLIC)
-	PHP_ME(gnupg_keylistiterator, next, arginfo_gnupg_next, ZEND_ACC_PUBLIC)
-	PHP_ME(gnupg_keylistiterator, rewind, arginfo_gnupg_rewind, ZEND_ACC_PUBLIC)
-	PHP_ME(gnupg_keylistiterator, valid, arginfo_gnupg_valid, ZEND_ACC_PUBLIC)
-	PHP_FE_END
-};
-/* }}} */
+#if PHP_VERSION_ID >= 80000
+#include "gnupg_keylistiterator_arginfo.h"
+#else
+#include "gnupg_keylistiterator_legacy_arginfo.h"
+#endif
 
 /* {{{ gnupg_keylistiterator_init
  */
@@ -130,7 +104,7 @@ int gnupg_keylistiterator_init(INIT_FUNC_ARGS)
 	zend_class_entry ce;
 
 	/* init class */
-	INIT_CLASS_ENTRY(ce, "gnupg_keylistiterator", gnupg_keylistiterator_methods);
+	INIT_CLASS_ENTRY(ce, "gnupg_keylistiterator", class_gnupg_keylistiterator_methods);
 	ce.create_object = gnupg_keylistiterator_object_create;
 	gnupg_keylistiterator_class_entry = zend_register_internal_class(&ce);
 
@@ -160,7 +134,7 @@ PHP_METHOD(gnupg_keylistiterator, __construct)
 	GNUPG_GET_ITERATOR();
 
 	if (args > 0) {
-		if (zend_parse_parameters(args, "|s", &pattern, &pattern_len) == FAILURE) {
+		if (zend_parse_parameters(args, "|s!", &pattern, &pattern_len) == FAILURE) {
 			return;
 		}
 		if (intern->pattern) {

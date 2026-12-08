@@ -6,6 +6,7 @@ List of all features for the release
 - Convert all functions to use objects and drop resource
 - Removed compatibility with PHP 7.1 and older.
 - Added PIE support
+- Added parameter and return types for all functions and methods using stubs
 - Added `PK_KYBER`, `PK_DLTHM`, `PK_MLKEM` and `PK_MLDSA` constants for post-quantum algorithms
 - Disallowed cloning of gnupg and gnupg_keylistiterator objects
 - Fixed build with PHP 8.6

@@ -23,7 +23,6 @@
 #include "zend_exceptions.h"
 #include "ext/standard/info.h"
 #include "php_gnupg.h"
-#include "php_gnupg_compat.h"
 
 #include "php_gnupg_keylistiterator.h"
 
@@ -216,302 +215,18 @@ static zend_object *gnupg_object_create(zend_class_entry *class_type)
 }
 /* }}} */
 
-/* {{{ arginfo for gnupg __construct and gnupg_init */
-ZEND_BEGIN_ARG_INFO_EX(arginfo_gnupg_init, 0, 0, 0)
-	ZEND_ARG_INFO(0, options)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg void methods */
-ZEND_BEGIN_ARG_INFO_EX(arginfo_gnupg_void_method, 0, 0, 0)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg method with armor parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_armor_method, 0)
-	ZEND_ARG_INFO(0, armor)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg methods with enctext parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_enctext_method, 0)
-	ZEND_ARG_INFO(0, enctext)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg methods with text parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_text_method, 0)
-	ZEND_ARG_INFO(0, text)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg methods with key parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_key_method, 0)
-	ZEND_ARG_INFO(0, key)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg methods with adddecryptkey parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_key_passphrase_method, 0)
-	ZEND_ARG_INFO(0, key)
-	ZEND_ARG_INFO(0, passphrase)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg addsignkey method */
-ZEND_BEGIN_ARG_INFO_EX(arginfo_gnupg_addsignkey_method, 0, 0, 1)
-	ZEND_ARG_INFO(0, key)
-	ZEND_ARG_INFO(0, passphrase)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg methods with deletekey parameter */
-ZEND_BEGIN_ARG_INFO_EX(arginfo_gnupg_deletekey_method, 0, 0, 1)
-	ZEND_ARG_INFO(0, key)
-	ZEND_ARG_INFO(0, allow_secret)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg methods with keyid parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_keyid_method, 0)
-	ZEND_ARG_INFO(0, keyid)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg_keyinfo method */
-ZEND_BEGIN_ARG_INFO_EX(arginfo_gnupg_keyinfo_method, 0, 0, 1)
-	ZEND_ARG_INFO(0, pattern)
-	ZEND_ARG_INFO(0, secret_only)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg methods with pattern parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_pattern_method, 0)
-	ZEND_ARG_INFO(0, pattern)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg methods with errmode parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_errmode_method, 0)
-	ZEND_ARG_INFO(0, errormode)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg methods with signmode parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_signmode_method, 0)
-	ZEND_ARG_INFO(0, signmode)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg_verify method */
-ZEND_BEGIN_ARG_INFO_EX(arginfo_gnupg_verify_method, 0, 0, 2)
-	ZEND_ARG_INFO(0, text)
-	ZEND_ARG_INFO(0, signature)
-	ZEND_ARG_INFO(1, plaintext)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg_decryptverify method */
-ZEND_BEGIN_ARG_INFO_EX(arginfo_gnupg_decryptverify_method, 0, 0, 2)
-	ZEND_ARG_INFO(0, enctext)
-	ZEND_ARG_INFO(1, plaintext)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-#define PHP_GNUPG_FALIAS(_name, _arginfo) \
-	PHP_FALIAS(_name, gnupg_ ## _name, _arginfo)
-
-/* {{{ methodlist gnupg */
-const zend_function_entry gnupg_methods[] = {
-	PHP_ME(gnupg, __construct, arginfo_gnupg_init, ZEND_ACC_CTOR|ZEND_ACC_PUBLIC)
-	PHP_GNUPG_FALIAS(keyinfo,           arginfo_gnupg_keyinfo_method)
-	PHP_GNUPG_FALIAS(verify,            arginfo_gnupg_verify_method)
-	PHP_GNUPG_FALIAS(getengineinfo,     arginfo_gnupg_void_method)
-	PHP_GNUPG_FALIAS(geterror,          arginfo_gnupg_void_method)
-	PHP_GNUPG_FALIAS(geterrorinfo,      arginfo_gnupg_void_method)
-	PHP_GNUPG_FALIAS(clearsignkeys,     arginfo_gnupg_void_method)
-	PHP_GNUPG_FALIAS(clearencryptkeys,  arginfo_gnupg_void_method)
-	PHP_GNUPG_FALIAS(cleardecryptkeys,  arginfo_gnupg_void_method)
-	PHP_GNUPG_FALIAS(setarmor,          arginfo_gnupg_armor_method)
-	PHP_GNUPG_FALIAS(encrypt,           arginfo_gnupg_text_method)
-	PHP_GNUPG_FALIAS(decrypt,           arginfo_gnupg_enctext_method)
-	PHP_GNUPG_FALIAS(export,            arginfo_gnupg_pattern_method)
-	PHP_GNUPG_FALIAS(import,            arginfo_gnupg_key_method)
-	PHP_GNUPG_FALIAS(getprotocol,       arginfo_gnupg_void_method)
-	PHP_GNUPG_FALIAS(setsignmode,       arginfo_gnupg_signmode_method)
-	PHP_GNUPG_FALIAS(sign,              arginfo_gnupg_text_method)
-	PHP_GNUPG_FALIAS(encryptsign,       arginfo_gnupg_text_method)
-	PHP_GNUPG_FALIAS(decryptverify,     arginfo_gnupg_decryptverify_method)
-	PHP_GNUPG_FALIAS(addsignkey,        arginfo_gnupg_addsignkey_method)
-	PHP_GNUPG_FALIAS(addencryptkey,     arginfo_gnupg_key_method)
-	PHP_GNUPG_FALIAS(adddecryptkey,     arginfo_gnupg_key_passphrase_method)
-	PHP_GNUPG_FALIAS(deletekey,         arginfo_gnupg_deletekey_method)
-#if GPGME_VERSION_NUMBER < 0x020000  /* GPGME < 2.0.0 */
-	PHP_GNUPG_FALIAS(gettrustlist,      arginfo_gnupg_pattern_method)
+#if PHP_VERSION_ID >= 80000
+#include "gnupg_arginfo.h"
+#else
+#include "gnupg_legacy_arginfo.h"
 #endif
-	PHP_GNUPG_FALIAS(listsignatures,    arginfo_gnupg_keyid_method)
-	PHP_GNUPG_FALIAS(seterrormode,      arginfo_gnupg_errmode_method)
-	PHP_FE_END
-};
-/* }}} */
-
-/* {{{ arginfo for gnupg function with gnupg parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_void_function, 0)
-	ZEND_ARG_OBJ_INFO(0, gnupg, gnupg, 0)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg init */
-ZEND_BEGIN_ARG_INFO_EX(arginfo_gnupg_init_function, 0, 0, 0)
-	ZEND_ARG_INFO(0, options)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg function with armor parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_armor_function, 0)
-	ZEND_ARG_OBJ_INFO(0, gnupg, gnupg, 0)
-	ZEND_ARG_INFO(0, armor)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg functions with enctext parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_enctext_function, 0)
-	ZEND_ARG_OBJ_INFO(0, gnupg, gnupg, 0)
-	ZEND_ARG_INFO(0, enctext)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg functions with text parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_text_function, 0)
-	ZEND_ARG_OBJ_INFO(0, gnupg, gnupg, 0)
-	ZEND_ARG_INFO(0, text)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg functions with key parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_key_function, 0)
-	ZEND_ARG_OBJ_INFO(0, gnupg, gnupg, 0)
-	ZEND_ARG_INFO(0, key)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg functions with deletekey parameter */
-ZEND_BEGIN_ARG_INFO_EX(arginfo_gnupg_deletekey_function, 0, 0, 2)
-	ZEND_ARG_OBJ_INFO(0, gnupg, gnupg, 0)
-	ZEND_ARG_INFO(0, key)
-	ZEND_ARG_INFO(0, allow_secret)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg functions with adddecryptkey parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_key_passphrase_function, 0)
-	ZEND_ARG_OBJ_INFO(0, gnupg, gnupg, 0)
-	ZEND_ARG_INFO(0, key)
-	ZEND_ARG_INFO(0, passphrase)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg addsignkey function */
-ZEND_BEGIN_ARG_INFO_EX(arginfo_gnupg_addsignkey_function, 0, 0, 2)
-	ZEND_ARG_OBJ_INFO(0, gnupg, gnupg, 0)
-	ZEND_ARG_INFO(0, key)
-	ZEND_ARG_INFO(0, passphrase)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg functions with keyid parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_keyid_function, 0)
-	ZEND_ARG_OBJ_INFO(0, gnupg, gnupg, 0)
-	ZEND_ARG_INFO(0, keyid)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg_keyinfo function */
-ZEND_BEGIN_ARG_INFO_EX(arginfo_gnupg_keyinfo_function, 0, 0, 2)
-	ZEND_ARG_OBJ_INFO(0, gnupg, gnupg, 0)
-	ZEND_ARG_INFO(0, pattern)
-	ZEND_ARG_INFO(0, secret_only)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg functions with pattern parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_pattern_function, 0)
-	ZEND_ARG_OBJ_INFO(0, gnupg, gnupg, 0)
-	ZEND_ARG_INFO(0, pattern)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg functions with errmode parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_errmode_function, 0)
-	ZEND_ARG_OBJ_INFO(0, gnupg, gnupg, 0)
-	ZEND_ARG_INFO(0, errormode)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo for gnupg functions with signmode parameter */
-ZEND_BEGIN_ARG_INFO(arginfo_gnupg_signmode_function, 0)
-	ZEND_ARG_OBJ_INFO(0, gnupg, gnupg, 0)
-	ZEND_ARG_INFO(0, signmode)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo gnupg_verify_function */
-ZEND_BEGIN_ARG_INFO_EX(arginfo_gnupg_verify_function, 0, 0, 3)
-	ZEND_ARG_OBJ_INFO(0, gnupg, gnupg, 0)
-	ZEND_ARG_INFO(0, text)
-	ZEND_ARG_INFO(0, signature)
-	ZEND_ARG_INFO(1, plaintext)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ arginfo gnupg_decryptverify_function */
-ZEND_BEGIN_ARG_INFO_EX(arginfo_gnupg_decryptverify_function, 0, 0, 3)
-	ZEND_ARG_OBJ_INFO(0, gnupg, gnupg, 0)
-	ZEND_ARG_INFO(0, enctext)
-	ZEND_ARG_INFO(1, plaintext)
-ZEND_END_ARG_INFO()
-/* }}} */
-
-/* {{{ functionlist gnupg */
-static const zend_function_entry gnupg_functions[] = {
-	PHP_FE(gnupg_init,				arginfo_gnupg_init_function)
-	PHP_FE(gnupg_keyinfo,			arginfo_gnupg_keyinfo_function)
-	PHP_FE(gnupg_sign,				arginfo_gnupg_text_function)
-	PHP_FE(gnupg_verify,			arginfo_gnupg_verify_function)
-	PHP_FE(gnupg_clearsignkeys,		arginfo_gnupg_void_function)
-	PHP_FE(gnupg_clearencryptkeys,	arginfo_gnupg_void_function)
-	PHP_FE(gnupg_cleardecryptkeys,	arginfo_gnupg_void_function)
-	PHP_FE(gnupg_setarmor,			arginfo_gnupg_armor_function)
-	PHP_FE(gnupg_encrypt,			arginfo_gnupg_text_function)
-	PHP_FE(gnupg_decrypt,			arginfo_gnupg_enctext_function)
-	PHP_FE(gnupg_export,			arginfo_gnupg_pattern_function)
-	PHP_FE(gnupg_import,			arginfo_gnupg_key_function)
-	PHP_FE(gnupg_getengineinfo,		arginfo_gnupg_void_function)
-	PHP_FE(gnupg_getprotocol,		arginfo_gnupg_void_function)
-	PHP_FE(gnupg_setsignmode,		arginfo_gnupg_signmode_function)
-	PHP_FE(gnupg_encryptsign,		arginfo_gnupg_text_function)
-	PHP_FE(gnupg_decryptverify,		arginfo_gnupg_decryptverify_function)
-	PHP_FE(gnupg_geterror,			arginfo_gnupg_void_function)
-	PHP_FE(gnupg_geterrorinfo,		arginfo_gnupg_void_function)
-	PHP_FE(gnupg_addsignkey,		arginfo_gnupg_addsignkey_function)
-	PHP_FE(gnupg_addencryptkey,		arginfo_gnupg_key_function)
-	PHP_FE(gnupg_adddecryptkey,		arginfo_gnupg_key_passphrase_function)
-	PHP_FE(gnupg_deletekey,			arginfo_gnupg_deletekey_function)
-#if GPGME_VERSION_NUMBER < 0x020000  /* GPGME < 2.0.0 */
-	PHP_FE(gnupg_gettrustlist,		arginfo_gnupg_pattern_function)
-#endif
-	PHP_FE(gnupg_listsignatures,	arginfo_gnupg_keyid_function)
-	PHP_FE(gnupg_seterrormode,		arginfo_gnupg_errmode_function)
-	PHP_FE_END
-};
-/* }}} */
 
 /* {{{ gnupg_module_entry
  */
 zend_module_entry gnupg_module_entry = {
 	STANDARD_MODULE_HEADER,
 	"gnupg",
-	gnupg_functions,
+	ext_functions,
 	PHP_MINIT(gnupg),
 	PHP_MSHUTDOWN(gnupg),
 	NULL,
@@ -548,7 +263,7 @@ PHP_MINIT_FUNCTION(gnupg)
 	char php_gpgme_version[PHP_GNUPG_VERSION_BUF_SIZE];
 
 	/* init class */
-	INIT_CLASS_ENTRY(ce, "gnupg", gnupg_methods);
+	INIT_CLASS_ENTRY(ce, "gnupg", class_gnupg_methods);
 	ce.create_object = gnupg_object_create;
 	gnupg_class_entry = zend_register_internal_class(&ce);
 
@@ -1147,12 +862,12 @@ PHP_FUNCTION(gnupg_addsignkey)
 	GNUPG_GETOBJ();
 
 	if (this) {
-		if (zend_parse_parameters(ZEND_NUM_ARGS(), "s|s",
+		if (zend_parse_parameters(ZEND_NUM_ARGS(), "s|s!",
 				&key_id, &key_id_len, &passphrase, &passphrase_len) == FAILURE) {
 			return;
 		}
 	} else {
-		if (zend_parse_parameters(ZEND_NUM_ARGS(), "Os|s",
+		if (zend_parse_parameters(ZEND_NUM_ARGS(), "Os|s!",
 				&object, gnupg_class_entry, &key_id, &key_id_len, &passphrase, &passphrase_len) == FAILURE) {
 			return;
 		}
