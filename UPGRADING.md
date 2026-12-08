@@ -5,6 +5,10 @@ This document lists backward incompatible change in the extension
 ## 2.0.0
 - minimal PHP version bumped to 7.2
 - gnupg resource has been removed and the object is used instead in all functions
+- gnupg and gnupg_keylistiterator objects can no longer be cloned
+- gnupg_seterrormode and gnupg_setsignmode return false if the supplied mode is invalid
+- gnupg_keylistiterator next and rewind methods no longer return a value and current and key
+  methods return null if the iterator is not valid
 
 ## 1.5.0
 - no backward incompatible changes

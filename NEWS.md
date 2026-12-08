@@ -5,6 +5,15 @@ List of all features for the release
 ## 2.0.0
 - Convert all functions to use objects and drop resource
 - Removed compatibility with PHP 7.1 and older.
+- Added PIE support
+- Disallowed cloning of gnupg and gnupg_keylistiterator objects
+- Fixed build with PHP 8.6
+- Fixed use after free of passphrase in `gnupg_addsignkey` and `gnupg_adddecryptkey`
+- Fixed invalid memory access in `gnupg_verify` if signed text is not a string
+- Fixed crashes in `gnupg_keylistiterator` if the iterator is not valid
+- Fixed stale error message hiding errors of sign and decrypt operations
+- Fixed `gnupg_seterrormode` and `gnupg_setsignmode` to return false for invalid mode
+- Fixed GH-62: Sign clear tests fail due to missing new line
 
 ## 1.5.4
 - Fixed GH-57: PHP 8.5 build failure due to usage of removed zend_exception_get_default()
