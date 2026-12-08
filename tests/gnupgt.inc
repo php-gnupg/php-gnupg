@@ -99,28 +99,62 @@ class gnupgt {
     }
 
     /**
-     * Generate a new key with post-quantum encryption subkey.
+     * Run GnuPG binary in batch mode with the supplied arguments.
      *
-     * @param string $uid
-     * @param string $passphrase
+     * @param array $args
+     * @param string|null $passphrase
+     * @param array $output
      * @return bool
      */
-    static public function generate_pqc_key($uid, $passphrase)
+    static private function run_gpg($args, $passphrase = null, &$output = null)
     {
-        self::reset_key();
-
-        $cmd = sprintf(
-            '%s --batch --quiet --pinentry-mode loopback --passphrase %s --quick-gen-key %s pqc default never 2>&1',
-            escapeshellcmd(self::get_gpg_binary()),
-            escapeshellarg($passphrase),
-            escapeshellarg($uid)
-        );
-        exec($cmd, $output, $return_var);
+        $cmd = escapeshellcmd(self::get_gpg_binary()) . ' --batch --quiet';
+        if (!is_null($passphrase)) {
+            $cmd .= ' --pinentry-mode loopback --passphrase ' . escapeshellarg($passphrase);
+        }
+        foreach ($args as $arg) {
+            $cmd .= ' ' . escapeshellarg($arg);
+        }
+        exec($cmd . ' 2>&1', $output, $return_var);
         if ($return_var !== 0) {
             echo implode("\n", $output), "\n";
             return false;
         }
         return true;
+    }
+
+    /**
+     * Generate a new key with post-quantum encryption subkey.
+     *
+     * @param string $uid
+     * @param string $passphrase
+     * @param string|null $subkey_algo Encryption subkey algorithm or null to use the default one.
+     * @return bool
+     */
+    static public function generate_pqc_key($uid, $passphrase, $subkey_algo = null)
+    {
+        self::reset_key();
+
+        if (is_null($subkey_algo)) {
+            return self::run_gpg(array('--quick-gen-key', $uid, 'pqc', 'default', 'never'), $passphrase);
+        }
+
+        if (!self::run_gpg(array('--quick-gen-key', $uid, 'bp384', 'cert,sign', 'never'), $passphrase)) {
+            return false;
+        }
+        if (!self::run_gpg(array('--with-colons', '--list-keys', $uid), null, $output)) {
+            return false;
+        }
+        foreach ($output as $line) {
+            $fields = explode(':', $line);
+            if ($fields[0] === 'fpr') {
+                return self::run_gpg(
+                    array('--quick-add-key', $fields[9], $subkey_algo, 'encr', 'never'),
+                    $passphrase
+                );
+            }
+        }
+        return self::error("primary key fingerprint not found");
     }
 
     /**
