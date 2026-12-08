@@ -1,5 +1,5 @@
 /* This is a generated file, edit gnupg.stub.php instead.
- * Stub hash: 3f01f1e89190c8d0526aab4cd7d06b0f2f1359a7 */
+ * Stub hash: e210ba25ab230dd12123c0d7b4c8214b8d4aa9fc */
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_gnupg_init, 0, 0, gnupg, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_ARRAY, 0, "[]")
@@ -412,3 +412,22 @@ static const zend_function_entry class_gnupg_methods[] = {
 #endif
 	ZEND_FE_END
 };
+
+static zend_class_entry *register_class_gnupg(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "gnupg", class_gnupg_methods);
+#if (PHP_VERSION_ID >= 80400)
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL|ZEND_ACC_NO_DYNAMIC_PROPERTIES|ZEND_ACC_NOT_SERIALIZABLE);
+#else
+	class_entry = zend_register_internal_class_ex(&ce, NULL);
+#if (PHP_VERSION_ID >= 80100)
+	class_entry->ce_flags |= ZEND_ACC_FINAL|ZEND_ACC_NO_DYNAMIC_PROPERTIES|ZEND_ACC_NOT_SERIALIZABLE;
+#elif (PHP_VERSION_ID >= 80000)
+	class_entry->ce_flags |= ZEND_ACC_FINAL|ZEND_ACC_NO_DYNAMIC_PROPERTIES;
+#endif
+#endif
+
+	return class_entry;
+}

@@ -70,7 +70,9 @@
     <file name="gnupg_oo_cleardecryptkeys.phpt" role="test" />
     <file name="gnupg_oo_clearencryptkeys.phpt" role="test" />
     <file name="gnupg_oo_clearsignkeys.phpt" role="test" />
+    <file name="gnupg_oo_class_flags.phpt" role="test" />
     <file name="gnupg_oo_clone.phpt" role="test" />
+    <file name="gnupg_oo_dynamic_properties.phpt" role="test" />
     <file name="gnupg_oo_geterror_stale.phpt" role="test" />
     <file name="gnupg_oo_getprotocol.phpt" role="test" />
     <file name="gnupg_oo_invalid_modes.phpt" role="test" />

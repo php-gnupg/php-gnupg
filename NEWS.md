@@ -9,6 +9,7 @@ List of all features for the release
 - Added parameter and return types for all functions and methods using stubs
 - Added `PK_KYBER`, `PK_DLTHM`, `PK_MLKEM` and `PK_MLDSA` constants for post-quantum algorithms
 - Disallowed cloning of gnupg and gnupg_keylistiterator objects
+- Made gnupg and gnupg_keylistiterator classes final, not serializable and without dynamic properties
 - Fixed build with PHP 8.6
 - Fixed use after free of passphrase in `gnupg_addsignkey` and `gnupg_adddecryptkey`
 - Fixed invalid memory access in `gnupg_verify` if signed text is not a string

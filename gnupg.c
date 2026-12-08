@@ -20,6 +20,7 @@
 
 #include "php.h"
 #include "php_ini.h"
+#include "zend_interfaces.h"
 #include "zend_exceptions.h"
 #include "ext/standard/info.h"
 #include "php_gnupg.h"
@@ -259,13 +260,16 @@ ZEND_GET_MODULE(gnupg)
  */
 PHP_MINIT_FUNCTION(gnupg)
 {
-	zend_class_entry ce;
 	char php_gpgme_version[PHP_GNUPG_VERSION_BUF_SIZE];
 
 	/* init class */
-	INIT_CLASS_ENTRY(ce, "gnupg", class_gnupg_methods);
-	ce.create_object = gnupg_object_create;
-	gnupg_class_entry = zend_register_internal_class(&ce);
+	gnupg_class_entry = register_class_gnupg();
+	gnupg_class_entry->create_object = gnupg_object_create;
+#if PHP_VERSION_ID < 80100
+	/* not serializable flag is used by the generated class registration since PHP 8.1 */
+	gnupg_class_entry->serialize = zend_class_serialize_deny;
+	gnupg_class_entry->unserialize = zend_class_unserialize_deny;
+#endif
 
 	memcpy(&gnupg_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
 	gnupg_object_handlers.offset = offsetof(gnupg_object, std);

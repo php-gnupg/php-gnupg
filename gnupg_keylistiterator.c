@@ -101,19 +101,19 @@ static zend_object *gnupg_keylistiterator_object_create(zend_class_entry *ce)
  */
 int gnupg_keylistiterator_init(INIT_FUNC_ARGS)
 {
-	zend_class_entry ce;
-
 	/* init class */
-	INIT_CLASS_ENTRY(ce, "gnupg_keylistiterator", class_gnupg_keylistiterator_methods);
-	ce.create_object = gnupg_keylistiterator_object_create;
-	gnupg_keylistiterator_class_entry = zend_register_internal_class(&ce);
+	gnupg_keylistiterator_class_entry = register_class_gnupg_keylistiterator(zend_ce_iterator);
+	gnupg_keylistiterator_class_entry->create_object = gnupg_keylistiterator_object_create;
+#if PHP_VERSION_ID < 80100
+	/* not serializable flag is used by the generated class registration since PHP 8.1 */
+	gnupg_keylistiterator_class_entry->serialize = zend_class_serialize_deny;
+	gnupg_keylistiterator_class_entry->unserialize = zend_class_unserialize_deny;
+#endif
 
 	memcpy(&gnupg_keylistiterator_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
 	gnupg_keylistiterator_handlers.offset = offsetof(gnupg_keylistiterator_object, std);
 	gnupg_keylistiterator_handlers.free_obj = gnupg_keylistiterator_object_free;
 	gnupg_keylistiterator_handlers.clone_obj = NULL;
-
-	zend_class_implements(gnupg_keylistiterator_class_entry, 1, zend_ce_iterator);
 
 	le_gnupg_keylistiterator = zend_register_list_destructors_ex(NULL, NULL, "ctx_keylistiterator", module_number);
 

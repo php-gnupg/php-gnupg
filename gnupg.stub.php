@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @generate-function-entries
+ * @generate-class-entries
  * @generate-legacy-arginfo
  */
 
@@ -61,7 +61,11 @@ function gnupg_listsignatures(gnupg $gnupg, string $keyid): array|false {}
 
 function gnupg_seterrormode(gnupg $gnupg, int $errormode): bool {}
 
-class gnupg
+/**
+ * @strict-properties
+ * @not-serializable
+ */
+final class gnupg
 {
     public function __construct(array $options = []) {}
 
