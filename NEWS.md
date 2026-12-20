@@ -29,6 +29,8 @@ List of all features for the release
 - Fixed `gnupg_gettrustlist` to return false instead of incomplete result if the listing fails
 - Fixed `gnupg_keyinfo` to return false instead of incomplete result if the listing fails
 - Fixed `gnupg_geterror` returning error message of previous failed call after successful call
+- Fixed passphrase with trailing new line being used as passphrase of the next key
+- Fixed passphrase callback failure on interrupted or partial write
 - Fixed GH-62: Sign clear tests fail due to missing new line
 
 ## 1.5.4

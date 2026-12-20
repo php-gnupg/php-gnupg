@@ -487,6 +487,15 @@ static gpgme_error_t php_gnupg_passphrase_cb_error(gnupg_object *intern, const c
 }
 /* }}} */
 
+/* {{{ php_gnupg_write_passphrase */
+static int php_gnupg_write_passphrase(int fd, const char *passphrase)
+{
+	/* only the first line is written as gpg would use the rest for its next request */
+	return gpgme_io_writen(fd, passphrase, strcspn(passphrase, "\n")) == 0
+			&& gpgme_io_writen(fd, "\n", 1) == 0;
+}
+/* }}} */
+
 /* {{{ passphrase_cb */
 gpgme_error_t passphrase_cb(
 		void *hook, const char *uid_hint, const char *passphrase_info,
@@ -513,8 +522,7 @@ gpgme_error_t passphrase_cb(
 		return php_gnupg_passphrase_cb_error(intern, "no passphrase set");
 	}
 
-	if (write(fd, passphrase, strlen(passphrase)) == strlen(passphrase)
-			&& write(fd, "\n", 1) == 1) {
+	if (php_gnupg_write_passphrase(fd, passphrase)) {
 		return 0;
 	}
 	return php_gnupg_passphrase_cb_error(intern, "write failed");
@@ -547,12 +555,10 @@ gpgme_error_t passphrase_decrypt_cb (
 	if (!passphrase) {
 		/* If the requested key is not in decryptkeys, ignore it and return success. It then tries
 		 * to call callback for the next key if the message was encrypted with more than one key. */
-		write(fd, "\n", 1);
-		return 0;
+		passphrase = "";
 	}
 
-	if (write(fd, passphrase, strlen(passphrase)) == strlen(passphrase)
-			&& write(fd, "\n", 1) == 1) {
+	if (php_gnupg_write_passphrase(fd, passphrase)) {
 		return 0;
 	}
 	return php_gnupg_passphrase_cb_error(intern, "write failed");
