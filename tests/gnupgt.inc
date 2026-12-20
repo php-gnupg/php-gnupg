@@ -216,6 +216,8 @@ class gnupgt {
     {
         mkdir(self::get_home_dir());
         mkdir(self::get_priv_key_dir(), 0700);
+        // disable passphrase caching in gpg-agent
+        file_put_contents(self::get_home_dir() . '/gpg-agent.conf', "default-cache-ttl 0\n");
     }
 
     /**
