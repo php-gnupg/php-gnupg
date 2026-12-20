@@ -14,6 +14,7 @@ List of all features for the release
 - Added `keyid`, `sig_class`, `status` and `signatures` fields to signers in `gnupg_listsignatures` result
 - Added `considered`, `nouserid`, `newrevocations`, `secretread`, `notimported` and `imports` fields to `gnupg_import` result
 - Disallowed cloning of gnupg and gnupg_keylistiterator objects
+- Added wiping of stored passphrases before they are freed
 - Made gnupg and gnupg_keylistiterator classes final, not serializable and without dynamic properties
 - Fixed build with PHP 8.6
 - Fixed use after free of passphrase in `gnupg_addsignkey` and `gnupg_adddecryptkey`

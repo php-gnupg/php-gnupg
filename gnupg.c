@@ -115,7 +115,10 @@ static void php_gnupg_free(gnupg_object *intern)
 /* {{{ php_gnupg_passphrase_dtor */
 static void php_gnupg_passphrase_dtor(zval *zv)
 {
-	efree(Z_PTR_P(zv));
+	char *passphrase = Z_PTR_P(zv);
+
+	ZEND_SECURE_ZERO(passphrase, strlen(passphrase));
+	efree(passphrase);
 }
 /* }}} */
 
