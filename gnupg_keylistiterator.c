@@ -26,8 +26,6 @@
 #include "php_gnupg.h"
 #include "php_gnupg_keylistiterator.h"
 
-static int le_gnupg_keylistiterator;
-
 static zend_class_entry *gnupg_keylistiterator_class_entry;
 static zend_object_handlers gnupg_keylistiterator_handlers;
 
@@ -114,8 +112,6 @@ int gnupg_keylistiterator_init(INIT_FUNC_ARGS)
 	gnupg_keylistiterator_handlers.offset = offsetof(gnupg_keylistiterator_object, std);
 	gnupg_keylistiterator_handlers.free_obj = gnupg_keylistiterator_object_free;
 	gnupg_keylistiterator_handlers.clone_obj = NULL;
-
-	le_gnupg_keylistiterator = zend_register_list_destructors_ex(NULL, NULL, "ctx_keylistiterator", module_number);
 
 	return SUCCESS;
 }
