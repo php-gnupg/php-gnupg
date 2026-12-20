@@ -666,6 +666,8 @@ PHP_FUNCTION(gnupg_seterrormode)
 		intern = Z_GNUPG_P(object);
 	}
 
+	intern->errortxt = NULL;
+
 	switch (errormode) {
 		case 1:		/* warning */
 		case 3:		/* silent */
@@ -702,6 +704,9 @@ PHP_FUNCTION(gnupg_setsignmode)
 		}
 		intern = Z_GNUPG_P(object);
 	}
+
+	intern->errortxt = NULL;
+
 	switch (signmode) {
 		case GPGME_SIG_MODE_NORMAL:
 		case GPGME_SIG_MODE_DETACH:
@@ -831,6 +836,8 @@ PHP_FUNCTION(gnupg_keyinfo)
 		intern = Z_GNUPG_P(object);
 	}
 
+	intern->errortxt = NULL;
+
 	if (!PHP_GNUPG_DO(gpgme_op_keylist_start(intern->ctx, searchkey, secret_only))) {
 		GNUPG_ERR("could not init keylist");
 		return;
@@ -957,6 +964,8 @@ PHP_FUNCTION(gnupg_addsignkey)
 		intern = Z_GNUPG_P(object);
 	}
 
+	intern->errortxt = NULL;
+
 	if (!PHP_GNUPG_DO(gpgme_get_key(intern->ctx, key_id, &gpgme_key, 1))) {
 		GNUPG_ERR("get_key failed");
 		return;
@@ -1006,6 +1015,9 @@ PHP_FUNCTION(gnupg_adddecryptkey)
 		}
 		intern = Z_GNUPG_P(object);
 	}
+
+	intern->errortxt = NULL;
+
 	if (!PHP_GNUPG_DO(gpgme_get_key(intern->ctx, key_id, &gpgme_key, 1))) {
 		GNUPG_ERR("get_key failed");
 		return;
@@ -1047,6 +1059,8 @@ PHP_FUNCTION(gnupg_addencryptkey)
 		}
 		intern = Z_GNUPG_P(object);
 	}
+
+	intern->errortxt = NULL;
 
 	if (!PHP_GNUPG_DO(gpgme_get_key(intern->ctx, key_id, &gpgme_key, 0))) {
 		GNUPG_ERR("get_key failed");
@@ -1158,6 +1172,7 @@ PHP_FUNCTION(gnupg_sign)
 	}
 
 	intern->errortxt = NULL;
+
 	gpgme_set_passphrase_cb(intern->ctx, passphrase_cb, intern);
 	if (!PHP_GNUPG_DO(gpgme_data_new_from_mem(&in, value, value_len, 0))) {
 		GNUPG_ERR("could not create in-data buffer");
@@ -1229,6 +1244,9 @@ PHP_FUNCTION(gnupg_encrypt)
 		}
 		intern = Z_GNUPG_P(object);
 	}
+
+	intern->errortxt = NULL;
+
 	if (!intern->encryptkeys) {
 		GNUPG_ERR("no key for encryption set");
 		return;
@@ -1297,11 +1315,12 @@ PHP_FUNCTION(gnupg_encryptsign)
 		intern = Z_GNUPG_P(object);
 	}
 
+	intern->errortxt = NULL;
+
 	if (!intern->encryptkeys) {
 		GNUPG_ERR("no key for encryption set");
 		return;
 	}
-	intern->errortxt = NULL;
 	gpgme_set_passphrase_cb(intern->ctx, passphrase_cb, intern);
 	if (!PHP_GNUPG_DO(gpgme_data_new_from_mem (&in, value, value_len, 0))) {
 		GNUPG_ERR("could not create in-data buffer");
@@ -1388,6 +1407,9 @@ PHP_FUNCTION(gnupg_verify)
 		}
 		intern = Z_GNUPG_P(object);
 	}
+
+	intern->errortxt = NULL;
+
 	if (Z_TYPE_P(signature) == IS_STRING) { /* detached signature */
 		/* setup signature-databuffer for gpgme */
 		if (!PHP_GNUPG_DO(gpgme_data_new_from_mem(
@@ -1477,6 +1499,7 @@ PHP_FUNCTION(gnupg_decrypt)
 	}
 
 	intern->errortxt = NULL;
+
 	gpgme_set_passphrase_cb(intern->ctx, passphrase_decrypt_cb, intern);
 
 	if (!PHP_GNUPG_DO(gpgme_data_new_from_mem(&in, enctxt, enctxt_len, 0))) {
@@ -1548,6 +1571,7 @@ PHP_FUNCTION(gnupg_decryptverify)
 	}
 
 	intern->errortxt = NULL;
+
 	gpgme_set_passphrase_cb(intern->ctx, passphrase_decrypt_cb, intern);
 
 	if (!PHP_GNUPG_DO(gpgme_data_new_from_mem(&in, enctxt, enctxt_len, 0))) {
@@ -1616,6 +1640,9 @@ PHP_FUNCTION(gnupg_export)
 		}
 		intern = Z_GNUPG_P(object);
 	}
+
+	intern->errortxt = NULL;
+
 	if (!PHP_GNUPG_DO(gpgme_data_new(&out))) {
 		GNUPG_ERR("could not create data buffer");
 		return;
@@ -1660,6 +1687,9 @@ PHP_FUNCTION(gnupg_import)
 		}
 		intern = Z_GNUPG_P(object);
 	}
+
+	intern->errortxt = NULL;
+
 	if (!PHP_GNUPG_DO(gpgme_data_new_from_mem(&in, importkey, importkey_len, 0))) {
 		GNUPG_ERR("could not create in-data buffer");
 		return;
@@ -1717,6 +1747,8 @@ PHP_FUNCTION(gnupg_deletekey)
 		intern = Z_GNUPG_P(object);
 	}
 
+	intern->errortxt = NULL;
+
 	if (!PHP_GNUPG_DO(gpgme_get_key(intern->ctx, key, &gpgme_key, 0))) {
 		GNUPG_ERR("get_key failed");
 		return;
@@ -1761,6 +1793,9 @@ PHP_FUNCTION(gnupg_gettrustlist)
 		}
 		intern = Z_GNUPG_P(object);
 	}
+
+	intern->errortxt = NULL;
+
 	if (!PHP_GNUPG_DO(gpgme_op_trustlist_start(intern->ctx, pattern, 0))) {
 		GNUPG_ERR("could not start trustlist");
 		return;
@@ -1864,6 +1899,9 @@ PHP_FUNCTION(gnupg_listsignatures)
 		}
 		intern = Z_GNUPG_P(object);
 	}
+
+	intern->errortxt = NULL;
+
 	keylist_mode = gpgme_get_keylist_mode(intern->ctx);
 	if (!PHP_GNUPG_DO(gpgme_set_keylist_mode(intern->ctx, keylist_mode | GPGME_KEYLIST_MODE_SIGS))) {
 		GNUPG_ERR("could not switch to sigmode");
