@@ -54,19 +54,26 @@ static inline gnupg_object *gnupg_object_from_zobj(zend_object *obj) {
 	} while (0)
 /* }}} */
 
+/* {{{ php_gnupg_report_error */
+static void php_gnupg_report_error(gnupg_object *intern, const char *error)
+{
+	switch (intern->errormode) {
+		case 1:
+			php_error_docref(NULL, E_WARNING, "%s", error);
+			break;
+		case 2:
+			zend_throw_exception(zend_ce_exception, error, 0);
+			break;
+		default:
+			intern->errortxt = (char *) error;
+	}
+}
+/* }}} */
+
 /* {{{ GNUPG_ERR */
 #define GNUPG_ERR(error) \
 	if (intern) { \
-		switch (intern->errormode) { \
-			case 1: \
-				php_error_docref(NULL, E_WARNING, (char*)error); \
-				break; \
-			case 2: \
-				zend_throw_exception(zend_ce_exception, (char*) error, 0); \
-				break; \
-			default: \
-				intern->errortxt = (char*)error; \
-		} \
+		php_gnupg_report_error(intern, error); \
 	} else { \
 		php_error_docref(NULL, E_WARNING, (char*)error); \
 	} \
@@ -159,6 +166,7 @@ static void php_gnupg_init(gnupg_object *intern)
 	intern->signmode = GPGME_SIG_MODE_CLEAR;
 	intern->err = err;
 	intern->errortxt = NULL;
+	intern->cb_errortxt = NULL;
 	intern->errormode = 3;
 	ALLOC_HASHTABLE(intern->signkeys);
 	zend_hash_init(intern->signkeys, 0, NULL, php_gnupg_passphrase_dtor, 0);
@@ -292,7 +300,23 @@ zend_module_entry gnupg_module_entry = {
 ZEND_GET_MODULE(gnupg)
 #endif
 
-#define PHP_GNUPG_DO(_action) ((intern->err = _action) == GPG_ERR_NO_ERROR)
+/* {{{ php_gnupg_do */
+static zend_always_inline int php_gnupg_do(gnupg_object *intern, gpgme_error_t err)
+{
+	intern->err = err;
+	/* report the error recorded by the passphrase callback */
+	if (intern->cb_errortxt) {
+		const char *cb_errortxt = intern->cb_errortxt;
+
+		intern->cb_errortxt = NULL;
+		php_gnupg_report_error(intern, cb_errortxt);
+	}
+
+	return err == GPG_ERR_NO_ERROR;
+}
+/* }}} */
+
+#define PHP_GNUPG_DO(_action) php_gnupg_do(intern, _action)
 
 #define PHP_GNUPG_VERSION_BUF_SIZE 64
 
@@ -449,6 +473,16 @@ PHP_MINFO_FUNCTION(gnupg)
 }
 /* }}} */
 
+/* {{{ php_gnupg_passphrase_cb_error */
+static gpgme_error_t php_gnupg_passphrase_cb_error(gnupg_object *intern, const char *error)
+{
+	/* the error is reported after the operation as the reporting can run user code */
+	intern->cb_errortxt = error;
+
+	return 1;
+}
+/* }}} */
+
 /* {{{ passphrase_cb */
 gpgme_error_t passphrase_cb(
 		void *hook, const char *uid_hint, const char *passphrase_info,
@@ -457,16 +491,13 @@ gpgme_error_t passphrase_cb(
 	char uid[17];
 	int idx;
 	char *passphrase = NULL;
-	zval *return_value = NULL;
 	gnupg_object *intern = hook;
 
 	if (last_was_bad) {
-		GNUPG_ERR("Incorrent passphrase");
-		return 1;
+		return php_gnupg_passphrase_cb_error(intern, "Incorrent passphrase");
 	}
 	if (uid_hint == NULL) {
-		GNUPG_ERR("No user ID hint");
-		return 1;
+		return php_gnupg_passphrase_cb_error(intern, "No user ID hint");
 	}
 	for (idx=0; idx < 16 && uid_hint[idx] != '\0'; idx++) {
 		uid[idx] = uid_hint[idx];
@@ -475,16 +506,14 @@ gpgme_error_t passphrase_cb(
 
 	passphrase = zend_hash_str_find_ptr(intern->signkeys, (char *)uid, strlen((char *)uid));
 	if (!passphrase) {
-		GNUPG_ERR("no passphrase set");
-		return 1;
+		return php_gnupg_passphrase_cb_error(intern, "no passphrase set");
 	}
 
 	if (write(fd, passphrase, strlen(passphrase)) == strlen(passphrase)
 			&& write(fd, "\n", 1) == 1) {
 		return 0;
 	}
-	GNUPG_ERR("write failed");
-	return 1;
+	return php_gnupg_passphrase_cb_error(intern, "write failed");
 }
 /* }}} */
 
@@ -497,16 +526,13 @@ gpgme_error_t passphrase_decrypt_cb (
 	char uid[17];
 	int idx;
 	char *passphrase = NULL;
-	zval *return_value = NULL;
 	gnupg_object *intern = hook;
 
 	if (last_was_bad) {
-		GNUPG_ERR("Incorrent passphrase");
-		return 1;
+		return php_gnupg_passphrase_cb_error(intern, "Incorrent passphrase");
 	}
 	if (uid_hint == NULL) {
-		GNUPG_ERR("No user ID hint");
-		return 1;
+		return php_gnupg_passphrase_cb_error(intern, "No user ID hint");
 	}
 	for (idx=0; idx < 16 && uid_hint[idx] != '\0'; idx++) {
 		uid[idx] = uid_hint[idx];
@@ -525,8 +551,7 @@ gpgme_error_t passphrase_decrypt_cb (
 			&& write(fd, "\n", 1) == 1) {
 		return 0;
 	}
-	GNUPG_ERR("write failed");
-	return 1;
+	return php_gnupg_passphrase_cb_error(intern, "write failed");
 }
 /* }}} */
 
@@ -802,8 +827,7 @@ PHP_FUNCTION(gnupg_keyinfo)
 		intern = Z_GNUPG_P(object);
 	}
 
-	intern->err = gpgme_op_keylist_start(intern->ctx, searchkey, secret_only);
-	if ((intern->err) != GPG_ERR_NO_ERROR) {
+	if (!PHP_GNUPG_DO(gpgme_op_keylist_start(intern->ctx, searchkey, secret_only))) {
 		GNUPG_ERR("could not init keylist");
 		return;
 	}

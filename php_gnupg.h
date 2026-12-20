@@ -43,6 +43,7 @@ typedef struct _gnupg_object {
 	HashTable *decryptkeys;
 	gpgme_error_t err;
 	char *errortxt;
+	const char *cb_errortxt;
 	int errormode;
 	zend_object std;
 } gnupg_object;
