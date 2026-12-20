@@ -1768,10 +1768,18 @@ PHP_FUNCTION(gnupg_gettrustlist)
 		add_assoc_string(&sub_arr, "keyid", item->keyid);
 		add_assoc_string(&sub_arr, "ownertrust", item->owner_trust);
 		add_assoc_string(&sub_arr, "validity", item->validity);
-		add_assoc_string(&sub_arr, "name", item->name);
+		/* the name is set only for the user ID items */
+		add_assoc_string(&sub_arr, "name", item->name ? item->name : "");
 		gpgme_trust_item_unref(item);
 		add_next_index_zval(return_value, &sub_arr);
 	}
+	if (gpgme_err_code(intern->err) != GPG_ERR_EOF) {
+		zval_ptr_dtor(return_value);
+		RETVAL_FALSE;
+		GNUPG_ERR("could not list trust items");
+		return;
+	}
+	intern->err = GPG_ERR_NO_ERROR;
 }
 /* }}} */
 

@@ -25,6 +25,8 @@ List of all features for the release
 - Fixed use after free if error handler uses gnupg object when passphrase callback error is reported
 - Fixed use of uninitialized context if gpgme context creation fails by throwing exception in `gnupg_init` and constructor
 - Fixed `gnupg_listsignatures` to return the newest good signature of each signer instead of the last listed one
+- Fixed NULL pointer dereference in `gnupg_gettrustlist` for trust items without name
+- Fixed `gnupg_gettrustlist` to return false instead of incomplete result if the listing fails
 - Fixed GH-62: Sign clear tests fail due to missing new line
 
 ## 1.5.4

@@ -13,6 +13,7 @@ This document lists backward incompatible change in the extension
 - gnupg_keylistiterator next and rewind methods no longer return a value and current and key
   methods return null if the iterator is not valid
 - gnupg_listsignatures returns the newest good signature of the signer instead of the last one
+- gnupg_gettrustlist returns false if the listing fails
 
 ## 1.5.0
 - no backward incompatible changes
