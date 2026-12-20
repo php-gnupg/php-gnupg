@@ -11,6 +11,7 @@ List of all features for the release
 - Added options parameter to `gnupg_keylistiterator` constructor to set `home_dir` and `file_name`
 - Added parameter and return types for all functions and methods using stubs
 - Added `PK_KYBER`, `PK_DLTHM`, `PK_MLKEM` and `PK_MLDSA` constants for post-quantum algorithms
+- Added `keyid`, `sig_class`, `status` and `signatures` fields to signers in `gnupg_listsignatures` result
 - Disallowed cloning of gnupg and gnupg_keylistiterator objects
 - Made gnupg and gnupg_keylistiterator classes final, not serializable and without dynamic properties
 - Fixed build with PHP 8.6
@@ -23,6 +24,7 @@ List of all features for the release
 - Fixed `gnupg_verify` and `gnupg_decryptverify` to check type of typed property referenced by plaintext
 - Fixed use after free if error handler uses gnupg object when passphrase callback error is reported
 - Fixed use of uninitialized context if gpgme context creation fails by throwing exception in `gnupg_init` and constructor
+- Fixed `gnupg_listsignatures` to return the newest good signature of each signer instead of the last listed one
 - Fixed GH-62: Sign clear tests fail due to missing new line
 
 ## 1.5.4

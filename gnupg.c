@@ -1777,6 +1777,44 @@ PHP_FUNCTION(gnupg_gettrustlist)
 
 #endif /* GPGME < 2.0.0 */
 
+/* {{{ php_gnupg_key_sig_is_preferred
+ * prefers good signature, then the newest one and then revocation
+ */
+static int php_gnupg_key_sig_is_preferred(gpgme_key_sig_t sig, gpgme_key_sig_t selected)
+{
+	int sig_good = gpgme_err_code(sig->status) == GPG_ERR_NO_ERROR;
+	int selected_good = gpgme_err_code(selected->status) == GPG_ERR_NO_ERROR;
+
+	if (sig_good != selected_good) {
+		return sig_good;
+	}
+	if (sig->timestamp != selected->timestamp) {
+		return sig->timestamp > selected->timestamp;
+	}
+
+	return sig->revoked && !selected->revoked;
+}
+/* }}} */
+
+/* {{{ php_gnupg_key_sig_to_array */
+static void php_gnupg_key_sig_to_array(gpgme_key_sig_t sig, zval *sig_arr)
+{
+	array_init(sig_arr);
+	add_assoc_string(sig_arr, "uid", sig->uid);
+	add_assoc_string(sig_arr, "name", sig->name);
+	add_assoc_string(sig_arr, "email", sig->email);
+	add_assoc_string(sig_arr, "comment", sig->comment);
+	add_assoc_long(sig_arr, "expires", sig->expires);
+	add_assoc_bool(sig_arr, "revoked", sig->revoked);
+	add_assoc_bool(sig_arr, "expired", sig->expired);
+	add_assoc_bool(sig_arr, "invalid", sig->invalid);
+	add_assoc_long(sig_arr, "timestamp", sig->timestamp);
+	add_assoc_string(sig_arr, "keyid", sig->keyid);
+	add_assoc_long(sig_arr, "sig_class", sig->sig_class);
+	add_assoc_long(sig_arr, "status", sig->status);
+}
+/* }}} */
+
 /* {{{ proto array gnupg_listsignatures(string keyid) */
 PHP_FUNCTION(gnupg_listsignatures)
 {
@@ -1786,10 +1824,15 @@ PHP_FUNCTION(gnupg_listsignatures)
 
 	zval sub_arr;
 	zval sig_arr;
+	zval signer_sigs;
+	zval *signer;
+	HashTable selected_sigs;
+	size_t sig_keyid_len;
 
 	gpgme_key_t		gpgme_key;
 	gpgme_user_id_t	gpgme_userid;
 	gpgme_key_sig_t	gpgme_signature;
+	gpgme_key_sig_t	selected_sig;
 	gpgme_keylist_mode_t keylist_mode;
 	gpgme_error_t get_key_err;
 
@@ -1828,22 +1871,37 @@ PHP_FUNCTION(gnupg_listsignatures)
 	gpgme_userid = gpgme_key->uids;
 	while (gpgme_userid) {
 		array_init(&sub_arr);
+		/* select the signature that represents each signer */
+		zend_hash_init(&selected_sigs, 8, NULL, NULL, 0);
 		gpgme_signature = gpgme_userid->signatures;
 		while (gpgme_signature) {
-			array_init(&sig_arr);
-
-			add_assoc_string(&sig_arr, "uid", gpgme_signature->uid);
-			add_assoc_string(&sig_arr, "name", gpgme_signature->name);
-			add_assoc_string(&sig_arr, "email", gpgme_signature->email);
-			add_assoc_string(&sig_arr, "comment", gpgme_signature->comment);
-			add_assoc_long(&sig_arr, "expires", gpgme_signature->expires);
-			add_assoc_bool(&sig_arr, "revoked", gpgme_signature->revoked);
-			add_assoc_bool(&sig_arr, "expired", gpgme_signature->expired);
-			add_assoc_bool(&sig_arr, "invalid", gpgme_signature->invalid);
-			add_assoc_long(&sig_arr, "timestamp", gpgme_signature->timestamp);
-			add_assoc_zval(&sub_arr, gpgme_signature->keyid, &sig_arr);
+			sig_keyid_len = strlen(gpgme_signature->keyid);
+			selected_sig = zend_hash_str_find_ptr(&selected_sigs, gpgme_signature->keyid, sig_keyid_len);
+			if (!selected_sig || php_gnupg_key_sig_is_preferred(gpgme_signature, selected_sig)) {
+				zend_hash_str_update_ptr(
+						&selected_sigs, gpgme_signature->keyid, sig_keyid_len, gpgme_signature);
+			}
 			gpgme_signature = gpgme_signature->next;
 		}
+		/* add the selected signature with all signatures of each signer */
+		gpgme_signature = gpgme_userid->signatures;
+		while (gpgme_signature) {
+			sig_keyid_len = strlen(gpgme_signature->keyid);
+			signer = zend_symtable_str_find(Z_ARRVAL(sub_arr), gpgme_signature->keyid, sig_keyid_len);
+			if (!signer) {
+				selected_sig = zend_hash_str_find_ptr(&selected_sigs, gpgme_signature->keyid, sig_keyid_len);
+				php_gnupg_key_sig_to_array(selected_sig, &sig_arr);
+				array_init(&signer_sigs);
+				add_assoc_zval(&sig_arr, "signatures", &signer_sigs);
+				signer = zend_symtable_str_update(
+						Z_ARRVAL(sub_arr), gpgme_signature->keyid, sig_keyid_len, &sig_arr);
+			}
+			php_gnupg_key_sig_to_array(gpgme_signature, &sig_arr);
+			add_next_index_zval(
+					zend_hash_str_find(Z_ARRVAL_P(signer), "signatures", sizeof("signatures") - 1), &sig_arr);
+			gpgme_signature = gpgme_signature->next;
+		}
+		zend_hash_destroy(&selected_sigs);
 		add_assoc_zval(return_value, gpgme_userid->uid, &sub_arr);
 		gpgme_userid = gpgme_userid->next;
 	}
