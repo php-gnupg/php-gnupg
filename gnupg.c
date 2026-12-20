@@ -805,7 +805,15 @@ PHP_FUNCTION(gnupg_geterrorinfo)
  * returns the currently used pgp-protocol.
  * atm only OpenPGP is supported
  */
-PHP_FUNCTION(gnupg_getprotocol) {
+PHP_FUNCTION(gnupg_getprotocol)
+{
+	zval *object = NULL;
+	zval *this = getThis();
+
+	if (!this && zend_parse_parameters(ZEND_NUM_ARGS(), "O", &object, gnupg_class_entry) == FAILURE) {
+		return;
+	}
+
 	RETURN_LONG(GPGME_PROTOCOL_OpenPGP);
 }
 /* }}} */
