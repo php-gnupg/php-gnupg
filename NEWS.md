@@ -22,6 +22,7 @@ List of all features for the release
 - Fixed use after free in `gnupg_verify` and `gnupg_decryptverify` if plaintext holds an object that changes it in destructor
 - Fixed `gnupg_verify` and `gnupg_decryptverify` to check type of typed property referenced by plaintext
 - Fixed use after free if error handler uses gnupg object when passphrase callback error is reported
+- Fixed use of uninitialized context if gpgme context creation fails by throwing exception in `gnupg_init` and constructor
 - Fixed GH-62: Sign clear tests fail due to missing new line
 
 ## 1.5.4

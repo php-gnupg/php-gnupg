@@ -156,7 +156,7 @@ static void php_gnupg_assign_ref_stringl(zval *zv, const char *str, size_t len)
 static void php_gnupg_init(gnupg_object *intern)
 {
 	/* init the gpgme-lib and set the default values */
-	gpgme_ctx_t	ctx;
+	gpgme_ctx_t	ctx = NULL;
 	gpgme_error_t err;
 
 	err = gpgme_new(&ctx);
@@ -226,13 +226,17 @@ int php_gnupg_set_engine_info(gpgme_ctx_t ctx, zval *options)
 /* {{{ php_gnupg_make */
 static void php_gnupg_make(gnupg_object *intern, zval *options)
 {
-	if (intern->err == GPG_ERR_NO_ERROR) {
-		gpgme_ctx_t	ctx = intern->ctx;
+	gpgme_ctx_t	ctx = intern->ctx;
 
-		php_gnupg_set_engine_info(ctx, options);
-		gpgme_set_armor(ctx, 1);
-		gpgme_set_pinentry_mode(ctx, GPGME_PINENTRY_MODE_LOOPBACK);
+	if (ctx == NULL) {
+		zend_throw_exception_ex(zend_ce_exception, 0,
+				"Creating gpgme context failed: %s", gpgme_strerror(intern->err));
+		return;
 	}
+
+	php_gnupg_set_engine_info(ctx, options);
+	gpgme_set_armor(ctx, 1);
+	gpgme_set_pinentry_mode(ctx, GPGME_PINENTRY_MODE_LOOPBACK);
 }
 /* }}} */
 
