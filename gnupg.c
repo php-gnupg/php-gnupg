@@ -65,7 +65,7 @@ static void php_gnupg_report_error(gnupg_object *intern, const char *error)
 	if (intern) { \
 		php_gnupg_report_error(intern, error); \
 	} else { \
-		php_error_docref(NULL, E_WARNING, (char*)error); \
+		php_error_docref(NULL, E_WARNING, "%s", error); \
 	} \
 	do { \
 		if (return_value) { \
