@@ -27,6 +27,7 @@ List of all features for the release
 - Fixed `gnupg_listsignatures` to return the newest good signature of each signer instead of the last listed one
 - Fixed NULL pointer dereference in `gnupg_gettrustlist` for trust items without name
 - Fixed `gnupg_gettrustlist` to return false instead of incomplete result if the listing fails
+- Fixed `gnupg_keyinfo` to return false instead of incomplete result if the listing fails
 - Fixed GH-62: Sign clear tests fail due to missing new line
 
 ## 1.5.4

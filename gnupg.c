@@ -921,9 +921,13 @@ PHP_FUNCTION(gnupg_keyinfo)
 		add_next_index_zval(return_value, &subarr);
 		gpgme_key_unref(gpgme_key);
 	}
-	if (gpgme_err_code(intern->err) == GPG_ERR_EOF) {
-		intern->err = GPG_ERR_NO_ERROR;
+	if (gpgme_err_code(intern->err) != GPG_ERR_EOF) {
+		zval_ptr_dtor(return_value);
+		RETVAL_FALSE;
+		GNUPG_ERR("could not list keys");
+		return;
 	}
+	intern->err = GPG_ERR_NO_ERROR;
 }
 /* }}} */
 
