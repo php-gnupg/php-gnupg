@@ -12,6 +12,7 @@ List of all features for the release
 - Added parameter and return types for all functions and methods using stubs
 - Added `PK_KYBER`, `PK_DLTHM`, `PK_MLKEM` and `PK_MLDSA` constants for post-quantum algorithms
 - Added `keyid`, `sig_class`, `status` and `signatures` fields to signers in `gnupg_listsignatures` result
+- Added `considered`, `nouserid`, `newrevocations`, `secretread`, `notimported` and `imports` fields to `gnupg_import` result
 - Disallowed cloning of gnupg and gnupg_keylistiterator objects
 - Made gnupg and gnupg_keylistiterator classes final, not serializable and without dynamic properties
 - Fixed build with PHP 8.6
@@ -33,6 +34,8 @@ List of all features for the release
 - Fixed passphrase callback failure on interrupted or partial write
 - Fixed `gnupg_addsignkey` and `gnupg_adddecryptkey` to fail if passphrase contains null byte instead of truncating it
 - Fixed `gnupg_getprotocol` function to require gnupg object argument
+- Fixed `gnupg_import` to fail only if no key is imported instead of if the import of the first key fails
+- Fixed `gnupg_import` to report an error if no key is imported
 - Fixed GH-62: Sign clear tests fail due to missing new line
 
 ## 1.5.4

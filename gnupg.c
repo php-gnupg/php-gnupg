@@ -1680,6 +1680,8 @@ PHP_FUNCTION(gnupg_import)
 	size_t importkey_len;
 	gpgme_data_t in;
 	gpgme_import_result_t result;
+	gpgme_import_status_t import_status, imported_status = NULL;
+	zval imports, import;
 
 	GNUPG_GETOBJ();
 
@@ -1710,8 +1712,18 @@ PHP_FUNCTION(gnupg_import)
 	gpgme_data_release(in);
 	result = gpgme_op_import_result(intern->ctx);
 
-	if (!result || !result->imports || result->imports->result != GPG_ERR_NO_ERROR) {
-		RETURN_FALSE;
+	/* find the first successfully imported key */
+	if (result) {
+		for (import_status = result->imports; import_status; import_status = import_status->next) {
+			if (import_status->result == GPG_ERR_NO_ERROR) {
+				imported_status = import_status;
+				break;
+			}
+		}
+	}
+	if (!imported_status) {
+		GNUPG_ERR("no key imported");
+		return;
 	}
 	array_init(return_value);
 	add_assoc_long(return_value, "imported", result->imported);
@@ -1722,9 +1734,21 @@ PHP_FUNCTION(gnupg_import)
 	add_assoc_long(return_value, "secretunchanged", result->secret_unchanged);
 	add_assoc_long(return_value, "newsignatures", result->new_signatures);
 	add_assoc_long(return_value, "skippedkeys", result->skipped_new_keys);
-	if (result->imports && result->imports->fpr) {
-		add_assoc_string(return_value, "fingerprint", result->imports->fpr);
+	add_assoc_long(return_value, "considered", result->considered);
+	add_assoc_long(return_value, "nouserid", result->no_user_id);
+	add_assoc_long(return_value, "newrevocations", result->new_revocations);
+	add_assoc_long(return_value, "secretread", result->secret_read);
+	add_assoc_long(return_value, "notimported", result->not_imported);
+	add_assoc_string(return_value, "fingerprint", imported_status->fpr);
+	array_init(&imports);
+	for (import_status = result->imports; import_status; import_status = import_status->next) {
+		array_init(&import);
+		add_assoc_string(&import, "fingerprint", import_status->fpr);
+		add_assoc_long(&import, "result", import_status->result);
+		add_assoc_long(&import, "status", import_status->status);
+		add_next_index_zval(&imports, &import);
 	}
+	add_assoc_zval(return_value, "imports", &imports);
 }
 /* }}} */
 

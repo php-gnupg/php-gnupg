@@ -10,10 +10,19 @@ gnupgt::reset_key();
 $gpg = new gnupg();
 $gpg->seterrormode(gnupg::ERROR_WARNING);
 $ret = $gpg->import($testkey);
+// the number of import records depends on the GnuPG version
+$imports = $ret['imports'];
+unset($ret['imports']);
 var_dump($ret);
+var_dump(count($imports) > 0);
+foreach ($imports as $import) {
+    if ($import['fingerprint'] !== $fingerprint || $import['result'] !== 0) {
+        var_dump($import);
+    }
+}
 ?>
 --EXPECT--
-array(9) {
+array(14) {
   ["imported"]=>
   int(1)
   ["unchanged"]=>
@@ -30,9 +39,20 @@ array(9) {
   int(0)
   ["skippedkeys"]=>
   int(0)
+  ["considered"]=>
+  int(1)
+  ["nouserid"]=>
+  int(0)
+  ["newrevocations"]=>
+  int(0)
+  ["secretread"]=>
+  int(1)
+  ["notimported"]=>
+  int(0)
   ["fingerprint"]=>
   string(40) "2DF0DD02DC9B70B7F64F572E669E775E0A6284B3"
 }
+bool(true)
 --CLEAN--
 <?php
 require_once "gnupgt.inc";

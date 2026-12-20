@@ -15,6 +15,7 @@ This document lists backward incompatible change in the extension
 - gnupg_listsignatures returns the newest good signature of the signer instead of the last one
 - gnupg_keyinfo and gnupg_gettrustlist return false if the listing fails
 - gnupg_addsignkey and gnupg_adddecryptkey fail if the passphrase contains a null byte
+- gnupg_import fails only if no key is imported and reports an error in that case
 
 ## 1.5.0
 - no backward incompatible changes
