@@ -39,17 +39,7 @@ static inline gnupg_keylistiterator_object *gnupg_keylistiterator_from_obj(zend_
 
 /* {{{ GNUPG_GET_ITERATOR */
 #define GNUPG_GET_ITERATOR() \
-	zval *this = getThis(); \
-	gnupg_keylistiterator_object *intern = NULL; \
-	do { \
-		if (this) { \
-			intern = Z_GNUPG_KEYLISTITERATOR_P(this); \
-			if (!intern) { \
-				php_error_docref(NULL, E_WARNING, "Invalid or unitialized gnupg_keylistiterator object"); \
-				RETURN_FALSE; \
-			} \
-		} \
-	} while (0)
+	gnupg_keylistiterator_object *intern = Z_GNUPG_KEYLISTITERATOR_P(getThis())
 /* }}} */
 
 /* {{{ gnupg_keylistiterator_object_free */

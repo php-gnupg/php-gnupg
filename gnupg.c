@@ -41,17 +41,7 @@ static inline gnupg_object *gnupg_object_from_zobj(zend_object *obj) {
 /* {{{ GNUPG_GETOBJ */
 #define GNUPG_GETOBJ() \
 	zval *this = getThis(); \
-	gnupg_object *intern = NULL; \
-	do { \
-		if (this) { \
-			intern = Z_GNUPG_P(this); \
-			if (!intern) { \
-				php_error_docref(NULL, E_WARNING, \
-					"Invalid or unitialized gnupg object"); \
-				RETURN_FALSE; \
-			} \
-		} \
-	} while (0)
+	gnupg_object *intern = this ? Z_GNUPG_P(this) : NULL
 /* }}} */
 
 /* {{{ php_gnupg_report_error */
