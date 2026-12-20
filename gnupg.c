@@ -1258,11 +1258,12 @@ PHP_FUNCTION(gnupg_encrypt)
 	}
 	userret	= gpgme_data_release_and_get_mem(out, &ret_size);
 	gpgme_data_release(in);
-	RETVAL_STRINGL(userret, ret_size);
-	free(userret);
-	if (ret_size < 1) {
-		RETURN_FALSE;
+	if (userret == NULL || ret_size < 1) {
+		RETVAL_FALSE;
+	} else {
+		RETVAL_STRINGL(userret, ret_size);
 	}
+	free(userret);
 }
 /* }}} */
 
@@ -1346,11 +1347,12 @@ PHP_FUNCTION(gnupg_encryptsign)
 
 	userret = gpgme_data_release_and_get_mem(out, &ret_size);
 	gpgme_data_release(in);
-	RETVAL_STRINGL(userret, ret_size);
-	free (userret);
-	if (ret_size < 1) {
-		RETURN_FALSE;
+	if (userret == NULL || ret_size < 1) {
+		RETVAL_FALSE;
+	} else {
+		RETVAL_STRINGL(userret, ret_size);
 	}
+	free(userret);
 }
 /* }}} */
 
