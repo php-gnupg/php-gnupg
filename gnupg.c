@@ -1220,7 +1220,7 @@ PHP_FUNCTION(gnupg_sign)
 		RETVAL_STRINGL(userret, ret_size);
 	}
 	gpgme_data_release(in);
-	free(userret);
+	gpgme_free(userret);
 }
 /* }}} */
 
@@ -1289,7 +1289,7 @@ PHP_FUNCTION(gnupg_encrypt)
 	} else {
 		RETVAL_STRINGL(userret, ret_size);
 	}
-	free(userret);
+	gpgme_free(userret);
 }
 /* }}} */
 
@@ -1379,7 +1379,7 @@ PHP_FUNCTION(gnupg_encryptsign)
 	} else {
 		RETVAL_STRINGL(userret, ret_size);
 	}
-	free(userret);
+	gpgme_free(userret);
 }
 /* }}} */
 
@@ -1472,7 +1472,7 @@ PHP_FUNCTION(gnupg_verify)
 		if (gpg_plain && gpg_plain_len > 0 && plain_text) {
 			php_gnupg_assign_ref_stringl(plain_text, gpg_plain, gpg_plain_len);
 		}
-		free(gpg_plain);
+		gpgme_free(gpg_plain);
 	}
 	gpgme_data_release(gpgme_sig);
 }
@@ -1540,7 +1540,7 @@ PHP_FUNCTION(gnupg_decrypt)
 	gpgme_data_release(in);
 	if (userret != NULL) {
 		RETVAL_STRINGL(userret, ret_size);
-		free(userret);
+		gpgme_free(userret);
 	} else {
 		RETVAL_EMPTY_STRING();
 	}
@@ -1613,7 +1613,7 @@ PHP_FUNCTION(gnupg_decryptverify)
 	}
 	/* the context results cannot be used after the assignment as it can run user code */
 	php_gnupg_assign_ref_stringl(plaintext, userret, ret_size);
-	free(userret);
+	gpgme_free(userret);
 	if (unsupported_algorithm) {
 		GNUPG_ERR("unsupported algorithm");
 	} else if (!has_signatures) {
@@ -1666,7 +1666,7 @@ PHP_FUNCTION(gnupg_export)
 	} else {
 		RETVAL_STRINGL(userret, ret_size);
 	}
-	free(userret);
+	gpgme_free(userret);
 }
 /* }}} */
 
