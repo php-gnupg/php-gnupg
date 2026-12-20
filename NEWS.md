@@ -31,6 +31,7 @@ List of all features for the release
 - Fixed `gnupg_geterror` returning error message of previous failed call after successful call
 - Fixed passphrase with trailing new line being used as passphrase of the next key
 - Fixed passphrase callback failure on interrupted or partial write
+- Fixed `gnupg_addsignkey` and `gnupg_adddecryptkey` to fail if passphrase contains null byte instead of truncating it
 - Fixed GH-62: Sign clear tests fail due to missing new line
 
 ## 1.5.4

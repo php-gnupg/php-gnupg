@@ -14,6 +14,7 @@ This document lists backward incompatible change in the extension
   methods return null if the iterator is not valid
 - gnupg_listsignatures returns the newest good signature of the signer instead of the last one
 - gnupg_keyinfo and gnupg_gettrustlist return false if the listing fails
+- gnupg_addsignkey and gnupg_adddecryptkey fail if the passphrase contains a null byte
 
 ## 1.5.0
 - no backward incompatible changes

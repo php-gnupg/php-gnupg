@@ -972,6 +972,10 @@ PHP_FUNCTION(gnupg_addsignkey)
 
 	intern->errortxt = NULL;
 
+	if (passphrase && strlen(passphrase) != passphrase_len) {
+		GNUPG_ERR("passphrase must not contain null bytes");
+		return;
+	}
 	if (!PHP_GNUPG_DO(gpgme_get_key(intern->ctx, key_id, &gpgme_key, 1))) {
 		GNUPG_ERR("get_key failed");
 		return;
@@ -1024,6 +1028,10 @@ PHP_FUNCTION(gnupg_adddecryptkey)
 
 	intern->errortxt = NULL;
 
+	if (strlen(passphrase) != passphrase_len) {
+		GNUPG_ERR("passphrase must not contain null bytes");
+		return;
+	}
 	if (!PHP_GNUPG_DO(gpgme_get_key(intern->ctx, key_id, &gpgme_key, 1))) {
 		GNUPG_ERR("get_key failed");
 		return;
