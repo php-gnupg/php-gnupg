@@ -1055,7 +1055,6 @@ PHP_FUNCTION(gnupg_addencryptkey)
 	char *key_id = NULL;
 	size_t key_id_len;
 	gpgme_key_t gpgme_key = NULL;
-	size_t encrypt_keys_size;
 
 	GNUPG_GETOBJ();
 
@@ -1079,12 +1078,9 @@ PHP_FUNCTION(gnupg_addencryptkey)
 		RETURN_FALSE;
 	}
 
-	encrypt_keys_size = sizeof(intern->encryptkeys) * (intern->encrypt_size + 2);
-	if (intern->encryptkeys == NULL) {
-		intern->encryptkeys = emalloc(encrypt_keys_size);
-	} else {
-		intern->encryptkeys = erealloc(intern->encryptkeys, encrypt_keys_size);
-	}
+	/* one more element is needed for the terminating NULL */
+	intern->encryptkeys = safe_erealloc(
+			intern->encryptkeys, (size_t) intern->encrypt_size + 2, sizeof(*intern->encryptkeys), 0);
 	intern->encryptkeys[intern->encrypt_size] = gpgme_key;
 	intern->encrypt_size++;
 	intern->encryptkeys[intern->encrypt_size] = NULL;
