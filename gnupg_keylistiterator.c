@@ -181,10 +181,10 @@ PHP_METHOD(gnupg_keylistiterator, next)
 
 	if (intern->gpgkey) {
 		gpgme_key_release(intern->gpgkey);
+		intern->gpgkey = NULL;
 	}
 
 	if ((intern->err = gpgme_op_keylist_next(intern->ctx, &intern->gpgkey))) {
-		gpgme_key_release(intern->gpgkey);
 		intern->gpgkey = NULL;
 	}
 }
