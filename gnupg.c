@@ -122,6 +122,29 @@ static void php_gnupg_passphrase_dtor(zval *zv)
 }
 /* }}} */
 
+/* {{{ php_gnupg_assign_ref_stringl */
+static void php_gnupg_assign_ref_stringl(zval *zv, const char *str, size_t len)
+{
+	zval garbage;
+
+	if (str == NULL) {
+		str = "";
+		len = 0;
+	}
+#if PHP_VERSION_ID >= 70400
+	if (Z_ISREF_P(zv) && ZEND_REF_HAS_TYPE_SOURCES(Z_REF_P(zv))) {
+		zend_try_assign_typed_ref_stringl(Z_REF_P(zv), str, len);
+		return;
+	}
+#endif
+	ZVAL_DEREF(zv);
+	ZVAL_COPY_VALUE(&garbage, zv);
+	ZVAL_STRINGL(zv, str, len);
+	/* the old value is released last as its destructor can use the variable */
+	zval_ptr_dtor(&garbage);
+}
+/* }}} */
+
 /* {{{ php_gnupg_init */
 static void php_gnupg_init(gnupg_object *intern)
 {
@@ -1383,9 +1406,7 @@ PHP_FUNCTION(gnupg_verify)
 		/* get a 'plain' version of the text without a signature */
 		gpg_plain = gpgme_data_release_and_get_mem(gpgme_text, &gpg_plain_len);
 		if (gpg_plain && gpg_plain_len > 0 && plain_text) {
-			ZVAL_DEREF(plain_text);
-			zval_ptr_dtor(plain_text);
-			ZVAL_STRINGL(plain_text, gpg_plain, gpg_plain_len);
+			php_gnupg_assign_ref_stringl(plain_text, gpg_plain, gpg_plain_len);
 		}
 		free(gpg_plain);
 	}
@@ -1475,6 +1496,7 @@ PHP_FUNCTION(gnupg_decryptverify)
 	gpgme_data_t in, out;
 	gpgme_decrypt_result_t decrypt_result;
 	gpgme_verify_result_t verify_result;
+	int unsupported_algorithm, has_signatures = 0;
 
 	GNUPG_GETOBJ();
 
@@ -1490,7 +1512,6 @@ PHP_FUNCTION(gnupg_decryptverify)
 		}
 		intern = Z_GNUPG_P(object);
 	}
-	ZVAL_DEREF(plaintext);
 
 	intern->errortxt = NULL;
 	gpgme_set_passphrase_cb(intern->ctx, passphrase_decrypt_cb, intern);
@@ -1514,23 +1535,24 @@ PHP_FUNCTION(gnupg_decryptverify)
 		return;
 	}
 	userret = gpgme_data_release_and_get_mem(out, &ret_size);
-	zval_ptr_dtor(plaintext);
-	ZVAL_STRINGL(plaintext, userret, ret_size);
-	free(userret);
-	decrypt_result = gpgme_op_decrypt_result(intern->ctx);
-	if (decrypt_result->unsupported_algorithm) {
-		GNUPG_ERR("unsupported algorithm");
-		gpgme_data_release(in);
-		return;
-	}
-	verify_result = gpgme_op_verify_result(intern->ctx);
-	if (!verify_result->signatures) {
-		GNUPG_ERR("no signature found");
-		gpgme_data_release(in);
-		return;
-	}
-	gnupg_fetchsignatures(verify_result->signatures, return_value);
 	gpgme_data_release(in);
+	decrypt_result = gpgme_op_decrypt_result(intern->ctx);
+	unsupported_algorithm = decrypt_result->unsupported_algorithm != NULL;
+	if (!unsupported_algorithm) {
+		verify_result = gpgme_op_verify_result(intern->ctx);
+		if (verify_result->signatures) {
+			gnupg_fetchsignatures(verify_result->signatures, return_value);
+			has_signatures = 1;
+		}
+	}
+	/* the context results cannot be used after the assignment as it can run user code */
+	php_gnupg_assign_ref_stringl(plaintext, userret, ret_size);
+	free(userret);
+	if (unsupported_algorithm) {
+		GNUPG_ERR("unsupported algorithm");
+	} else if (!has_signatures) {
+		GNUPG_ERR("no signature found");
+	}
 }
 /* }}} */
 

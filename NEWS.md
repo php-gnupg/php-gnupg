@@ -19,6 +19,8 @@ List of all features for the release
 - Fixed crashes in `gnupg_keylistiterator` if the iterator is not valid
 - Fixed stale error message hiding errors of sign and decrypt operations
 - Fixed `gnupg_seterrormode` and `gnupg_setsignmode` to return false for invalid mode
+- Fixed use after free in `gnupg_verify` and `gnupg_decryptverify` if plaintext holds an object that changes it in destructor
+- Fixed `gnupg_verify` and `gnupg_decryptverify` to check type of typed property referenced by plaintext
 - Fixed GH-62: Sign clear tests fail due to missing new line
 
 ## 1.5.4
